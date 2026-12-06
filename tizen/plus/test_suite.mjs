@@ -2,13 +2,14 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import './test_vokino_progress.mjs';
+import './test_vokino_session.mjs';
 const sectionsCode = fs.readFileSync(new URL('./vokino-sections.js', import.meta.url), 'utf8');
 const code = fs.readFileSync(new URL('./compact-adapter.js', import.meta.url), 'utf8');
 function row(id, extra = {}) {return {details: {id, type: 'movie', name: 'Example',
   poster: 'https://proxy.vokino.org/image/t/p/w600_and_h900_bestv2/example.jpg',
   bg_poster: {backdrop: 'https://proxy.vokino.org/image/t/p/w1280/back.jpg'}, ...extra}};}
 const id1 = '111111111111111111111111', id2 = '222222222222222222222222', id3 = '333333333333333333333333';
-function boot(values = {}, migrate16 = false, initialCards, withService = false, withStarter = false) {
+function boot(values = {}, migrate16 = false, initialCards, withService = false, withStarter = false, withVoKinoPlus = false) {
   const store = new Map(Object.entries({'fmtv.cards16.rev':'1',...values}));
   if(migrate16)store.delete('fmtv.cards16.rev');
   const requests = [], launches = [], timers = [], events = {};
@@ -21,7 +22,7 @@ function boot(values = {}, migrate16 = false, initialCards, withService = false,
     Prefs: {cards: () => prefs.cards || 2, shelf: () => prefs.shelf, set: (k, v) => {prefs[k] = v;}},
     Data: {picks: () => [], hasKey: () => false, image: p => p, appFor: () => null, usable: key => key === 'stock', showcase: () => [], settingsChanged() {}},
     TV: {launch: id => launches.push(id)},
-    tizen: {application: {getAppInfo(id) {if(id==='FMTVTube01.Starter'&&!withStarter)throw new Error('Starter not installed');if(withStarter||withService||id==='xvvl3S1TT1.TizenTubeStandalone')return {};throw new Error('No service in unit test');},
+    tizen: {application: {getAppInfo(id) {if(id==='FMTVVoKi01.VoKino'){if(!withVoKinoPlus)throw new Error('VoKino+ not installed');return {};}if(id==='FMTVTube01.Starter'&&!withStarter)throw new Error('Starter not installed');if(withStarter||withService||id==='xvvl3S1TT1.TizenTubeStandalone')return {};throw new Error('No service in unit test');},
       launchAppControl(control, app, yes) {launches.push({control, app}); yes();}},
       ApplicationControlData: function (key, value) {this.key = key; this.value = value;},
       ApplicationControl: function (op, uri, mime, category, data) {this.data = data;}},
@@ -259,3 +260,10 @@ assert.equal(recentFirst.box.Data.picks(null)[0].id,'vokino:'+id1,'Overview keep
 assert.equal(recentFirst.box.Data.picks('vokino-history')[0].id,'vokino:'+id1);
 assert.equal(recentFirst.box.Data.picks('vokino-continue')[0].id,'vokino:'+id2,'Continue retains unfinished titles independently');
 console.log('Passed: Overview preserves actual VoKino history order while Continue remains independent.');
+const plus=boot({},false,16,true,false,true);
+assert.ok(plus.prefs.shelf.includes('FMTVVoKi01.VoKino'),'Installed companion replaces the dock target');
+assert.ok(!plus.prefs.shelf.includes('UMHvZ0dWqo.AnalogWatch'));
+plus.box.TV.launch('bridge-vokino:'+id1,null,()=>{});await flush();
+assert.equal(plus.launches.at(-1).app,'FMTVVoKi01.VoKino');
+assert.equal(JSON.parse(plus.launches.at(-1).control.data[0].value[0]).values,'http://api.vokino.pro/v2/view/'+id1);
+console.log('Passed: companion detection, favorite migration, paired card launch and legacy fallback.');

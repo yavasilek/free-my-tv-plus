@@ -1,7 +1,10 @@
 """Build the actual source tree and verify the Plus integration stays isolated."""
 from pathlib import Path
 import sys
+import runpy
+import tempfile
 import unittest
+import zipfile
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -11,6 +14,22 @@ from overlay import apply, replace_once
 
 
 class BuildTests(unittest.TestCase):
+    def test_companion_package_and_control(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / 'VoKino-Plus.wgt'
+            runpy.run_path(str(ROOT / 'tizen/plus/vokino-plus.py'))['build'](target)
+            with zipfile.ZipFile(target) as archive:
+                self.assertEqual(set(archive.namelist()), {'index.html', 'loader.js', 'session.js',
+                    'config.xml', 'icon.png', 'vokino-session-protocol.js'})
+                self.assertEqual(archive.read('vokino-session-protocol.js'),
+                    (ROOT / 'tizen/plus/vokino-session-protocol.js').read_bytes())
+                manifest = ET.fromstring(archive.read('config.xml'))
+                ns = {'t': 'http://tizen.org/ns/widgets'}
+                self.assertEqual(manifest.find('t:application', ns).get('id'), 'FMTVVoKi01.VoKino')
+                for control in manifest.findall('t:app-control', ns):
+                    self.assertEqual(len(control.findall('t:operation', ns)), 1,
+                        'Samsung accepts one operation per app-control declaration')
+
     def test_missing_or_duplicate_anchor_fails_closed(self):
         for text in ('changed', 'anchor anchor'):
             with self.assertRaises(ValueError):
@@ -24,7 +43,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(original, before, 'Default builds must remain untouched')
         ns = {'t': 'http://tizen.org/ns/widgets', 'w': 'http://www.w3.org/ns/widgets'}
         manifest = ET.fromstring(app['config.xml'])
-        self.assertEqual(manifest.get('version'), '1.5.0')
+        self.assertEqual(manifest.get('version'), '1.5.1')
         self.assertEqual(manifest.find('w:name', ns).text, 'Free My TV Plus')
         self.assertEqual(manifest.find('t:application', ns).get('required_version'), '6.0')
         self.assertEqual(manifest.find('t:setting', ns).get('background-support'), 'disable')
@@ -36,8 +55,15 @@ class BuildTests(unittest.TestCase):
         self.assertLess(app['index.html'].index(b'vokino-adapter.js'), app['index.html'].index(b'home.js'))
         self.assertIn(b'VoKinoBridge.turnPage', app['home.js'])
         self.assertIn(b'class="lite"', app['index.html'])
-        for name in ('vokino-progress.js', 'home-climate.js', 'home-climate.css'):
+        self.assertEqual(ET.fromstring(before['config.xml']).get('version'), '1.5.0')
+        privileges = {p.get('name') for p in manifest.findall('t:privilege', ns)}
+        self.assertIn('http://tizen.org/privilege/filesystem.read', privileges)
+        self.assertIn('http://tizen.org/privilege/filesystem.write', privileges)
+        for name in ('vokino-progress.js', 'home-climate.js', 'home-climate.css',
+                     'vokino-session.js', 'vokino-session-protocol.js', 'vokino-session-broker.js'):
             self.assertIn(name, app)
+        self.assertLess(app['index.html'].index(b'vokino-session-protocol.js'), app['index.html'].index(b'vokino-session.js'))
+        self.assertLess(app['index.html'].index(b'vokino-session.js'), app['index.html'].index(b'vokino-adapter.js'))
         self.assertIn(b'HomeClimate.saver(clock.parentNode, Data.weather)', app['home.js'])
         self.assertIn(b'openInputsEdit()', app['home.js'])
         self.assertIn('fonts/Inter-Regular.woff2', app)

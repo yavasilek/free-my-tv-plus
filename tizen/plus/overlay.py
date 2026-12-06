@@ -22,6 +22,7 @@ def apply(files):
     index = replace_once(index, '<html lang="en">', '<html lang="en" class="lite">', 'lightweight TV rendering')
     index = replace_once(index, '<script src="vokino-adapter.js"></script>', '<script src="vokino-sections.js"></script>\n<script src="vokino-adapter.js"></script>', 'section preferences before data adapter')
     index = replace_once(index, '<script src="vokino-adapter.js"></script>', '<script src="vokino-progress.js"></script>\n<script src="vokino-adapter.js"></script>', 'optional episode progress receiver')
+    index = replace_once(index, '<script src="vokino-progress.js"></script>', '<script src="vokino-session-protocol.js"></script>\n<script src="vokino-session.js"></script>\n<script src="vokino-progress.js"></script>', 'trusted TV-local session receiver')
     index = replace_once(index, '<script src="home.js"></script>', '<script src="dock-style.js"></script>\n<script src="top-controls.js"></script>\n<script src="kinopoisk-availability.js"></script>\n<script src="kinopoisk-search.js"></script>\n<script src="ivi-search.js"></script>\n<script src="combined-search.js"></script>\n<script src="home.js"></script>', 'appearance and utility controls entry point')
     index = replace_once(index, '<script src="home.js"></script>', '<script src="catalog-config.js"></script>\n<script src="myshows.js"></script>\n<script src="catalog-feeds.js"></script>\n<script src="home.js"></script>', 'catalogue models before home')
     index = replace_once(index, '<script src="favorites.js"></script>', '<script src="favorites.js"></script>\n<script src="catalog-home.js"></script>', 'service rows after launcher initialization')
@@ -130,6 +131,8 @@ def apply(files):
     </tizen:service>
 '''
     manifest = manifest.replace('<name>Free My TV</name>', '<name>Free My TV Plus</name>')
+    manifest = replace_once(manifest, 'version="1.5.0"', 'version="1.5.1"', 'Plus widget version')
+    manifest = manifest.replace('<tizen:profile name="tv-samsung"/>', '<tizen:privilege name="http://tizen.org/privilege/filesystem.read"/>\n    <tizen:privilege name="http://tizen.org/privilege/filesystem.write"/>\n    <tizen:profile name="tv-samsung"/>')
     manifest = manifest.replace('required_version="2.3"', 'required_version="6.0"')
     files.update({'index.html': index.encode(), 'data.js': data.encode(), 'home.js': home.encode(),
                   'config.xml': manifest.replace('</widget>', service + '</widget>').encode(),
@@ -149,6 +152,9 @@ def apply(files):
                   'catalog-config.js': (ROOT / 'catalog-config.js').read_bytes(),
                   'myshows.js': (ROOT / 'myshows.js').read_bytes(),
                   'vokino-progress.js': (ROOT / 'vokino-progress.js').read_bytes(),
+                  'vokino-session-protocol.js': (ROOT / 'vokino-session-protocol.js').read_bytes(),
+                  'vokino-session-broker.js': (ROOT / 'vokino-session-broker.js').read_bytes(),
+                  'vokino-session.js': (ROOT / 'vokino-session.js').read_bytes(),
                   'catalog-feeds.js': (ROOT / 'catalog-feeds.js').read_bytes(),
                   'catalog-home.js': (ROOT / 'catalog-home.js').read_bytes(),
                   'catalog-home.css': (ROOT / 'catalog-home.css').read_bytes(),

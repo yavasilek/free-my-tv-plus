@@ -8,4 +8,6 @@
 - IF reading the Russian project overview and quick build instructions -> read [[README.md]]
 - IF publishing or reading the first public Plus release, its full feature list, installation assets and known limitations -> read [[docs/releases/v1.5.0-plus.1.md]]
 - IF consulting the preserved original Free My TV installation documentation -> read [[README.upstream.md]]
+- IF installing VoKino+, pairing its TV-local session bridge or updating the account automatically after login -> read [[tizen/plus/README.md]]
+- IF publishing or reading the VoKino+ session bridge release -> read [[docs/releases/v1.5.1-plus.1.md]]
 - IF changing GitHub Actions triggers, draft PR checks or full pre-publication verification -> read [[.github/CI.md]]

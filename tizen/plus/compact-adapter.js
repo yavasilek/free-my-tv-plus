@@ -10,6 +10,8 @@
   var CACHE = 'fmtv.vokino.feed.v5', ACCOUNT = 'fmtv.vokino.account';
   var SEARCH = 'fmtv.vokino.search.v1', searchSeq = 0, searchAbort = null;
   var prefix = 'bridge-vokino:', appId = 'UMHvZ0dWqo.AnalogWatch';
+  var legacyVoKinoId = appId, plusVoKinoId = 'FMTVVoKi01.VoKino', plusVoKinoInstalled = false;
+  try { tizen.application.getAppInfo(plusVoKinoId); plusVoKinoInstalled = true; appId = plusVoKinoId; } catch (e) {}
   var youtubeId = 'xvvl3S1TT1.TizenTubeStandalone';
   var youtubeStarterId = 'FMTVTube01.Starter';
   var serviceAvailable = false;
@@ -154,6 +156,8 @@
     });
     var changed = JSON.stringify(next) !== JSON.stringify(favoriteIds);
     favoriteIds = next;
+    appId = plusVoKinoInstalled && next.indexOf(plusVoKinoId) >= 0 ? plusVoKinoId :
+      next.indexOf(legacyVoKinoId) >= 0 ? legacyVoKinoId : plusVoKinoInstalled ? plusVoKinoId : legacyVoKinoId;
     if (changed && !quiet) syncFavorites();
   };
   bridge.favorites = function () { return favoriteIds.slice(); };
@@ -353,6 +357,14 @@
         nextPage: Math.max(0, Math.min(9999, Number(search.nextPage) || 0)), items: search.items.filter(valid).slice(0, 16), loading: false, error: ''};
     }
   } catch (e) {}
+  if (plusVoKinoInstalled && !localStorage.getItem('fmtv.vokino.plus-favorite.v1')) {
+    var migrated = [];
+    Prefs.shelf().forEach(function (id) {
+      var target = id === legacyVoKinoId ? plusVoKinoId : id;
+      if (migrated.indexOf(target) < 0) migrated.push(target);
+    });
+    Prefs.set('shelf', migrated); localStorage.setItem('fmtv.vokino.plus-favorite.v1', '1');
+  }
   bridge.setFavorites(Prefs.shelf(), true);
   function progress(force) {
     if (!document.hidden && window.VoKinoProgress) {
@@ -362,11 +374,17 @@
   }
   function returned() {
     if (!document.hidden) {
-      schedule(true); notifyVisible(); progress(true);
+      function ready() { schedule(true); notifyVisible(); progress(true); }
+      if (window.VoKinoSession) VoKinoSession.refresh(ready); else ready();
       setTimeout(function () { if (!document.hidden) schedule(true); }, 5000);
     }
   }
   document.addEventListener('visibilitychange', returned);
+  window.addEventListener('fmtv-vokino-session', function () {
+    schedule(true);
+    setTimeout(function () { progress(true); }, 100);
+    setTimeout(function () { progress(true); }, 10000);
+  });
   window.addEventListener('appcontrol', returned);
   bridge.timer = setInterval(function () { schedule(); progress(); }, 60000);
   schedule(true);

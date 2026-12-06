@@ -98,6 +98,7 @@ def build(preview, config, profile, plus=False):
     if plus:
         from plus.overlay import apply
         app = apply(app)
+        version = re.search(r'<widget [^>]*version="([^"]+)"', app['config.xml'].decode('utf-8')).group(1)
 
     with zipfile.ZipFile(WGT, 'w', zipfile.ZIP_DEFLATED) as z:
         for path in sorted(app):

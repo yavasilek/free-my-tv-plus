@@ -15,6 +15,7 @@ var targets = {
   emby: {appId: 'vYmY3ACVaa.emby', aliases: []}
 };
 var backgroundServices = ['FreeMyTVio.Autostart', 'xvvl3S1TT1.StandaloneService', 'FMTVTube01.StandaloneService', 'vYmY3ACVaa.service'];
+var sessionBroker;
 var favorites = [];
 var returning = null, contextPending = false, contextStarted = 0;
 var status = {version: 9, powerOnLaunch: false, favoritesCount: 0, startedAt: 0, lastTick: 0, lastGap: 0, power: null,
@@ -157,6 +158,9 @@ function poll() {
 function startService() {
   if (timer) return;
   status.startedAt = Date.now();
+  if (tizen.messageport && tizen.filesystem) {
+    try { sessionBroker = require('./vokino-session-broker.js').start(); } catch (e) { status.sessionBridgeError = e.name; }
+  }
   try {
     server = http.createServer(function (req, res) {
       if (req.method === 'POST' && req.url.indexOf('/favorites?ids=') === 0) {
@@ -182,6 +186,7 @@ function startService() {
       if (req.method !== 'GET' || req.url !== '/status') { res.writeHead(404); res.end(); return; }
       res.writeHead(200, {'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store'});
       var out = {}; Object.keys(status).forEach(function (k) { out[k] = status[k]; });
+      if (sessionBroker) out.sessionBridge = sessionBroker.status();
       out.wakePending = wake; out.launchPending = launching;
       res.end(JSON.stringify(out));
     });
