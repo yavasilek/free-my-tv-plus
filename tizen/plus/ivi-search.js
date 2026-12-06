@@ -51,6 +51,7 @@
       function finish(ok) { if (!ok) VoKinoBridge.cancelReturn(); done(ok); }
       if (app !== TopControls.iviApp()) { finish(false); return; }
       try {
+        if (window.FMTVPlatform) { FMTVPlatform.openIvi(app, item, finish); return; }
         var action = {action: item.type === 'compilation' ? '/compilation/open' : '/movie/open', action_params: {id: Number(item.id)}, g_source: 'free_my_tv'};
         var uri = 'http://tizen.ivi.ru/?titleid=' + encodeURIComponent(JSON.stringify(action));
         var payload = new tizen.ApplicationControlData('PAYLOAD', [JSON.stringify({values: uri})]);

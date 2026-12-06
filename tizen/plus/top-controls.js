@@ -6,6 +6,7 @@
   var values = {liveTV: saved.liveTV !== false, inputs: saved.inputs !== false, vokino: saved.vokino !== false, kinopoisk: saved.kinopoisk !== false, ivi: saved.ivi !== false};
   function kinopoiskApp() {
     var ids = window.VoKinoBridge ? VoKinoBridge.favorites() : [];
+    if (window.FMTVPlatform) return FMTVPlatform.catalogApp('kinopoisk', ids);
     for (var i = 0; i < ids.length; i++) if (/\.kpTizen$/i.test(ids[i])) return ids[i];
     return '';
   }
@@ -13,7 +14,7 @@
     var out = []; if (values.liveTV) out.push(0); if (values.inputs) out.push(1);
     out.push(2); if (values.vokino) out.push(3); if (kinopoiskApp() && values.kinopoisk) out.push(4); if (iviApp() && values.ivi) out.push(5); if (window.CombinedSearch && CombinedSearch.enabled()) out.push(6); return out;
   }
-  function iviApp() { var ids = window.VoKinoBridge ? VoKinoBridge.favorites() : []; for (var i = 0; i < ids.length; i++) if (/\.ivi$/i.test(ids[i])) return ids[i]; return ''; }
+  function iviApp() { var ids = window.VoKinoBridge ? VoKinoBridge.favorites() : []; if (window.FMTVPlatform) return FMTVPlatform.catalogApp('ivi', ids); for (var i = 0; i < ids.length; i++) if (/\.ivi$/i.test(ids[i])) return ids[i]; return ''; }
   window.TopControls = {
     values: function () { return {liveTV: values.liveTV, inputs: values.inputs, vokino: values.vokino, kinopoisk: values.kinopoisk, ivi: values.ivi}; },
     kinopoiskApp: kinopoiskApp, iviApp: iviApp,

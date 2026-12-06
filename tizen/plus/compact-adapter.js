@@ -10,8 +10,11 @@
   var CACHE = 'fmtv.vokino.feed.v5', ACCOUNT = 'fmtv.vokino.account';
   var SEARCH = 'fmtv.vokino.search.v1', searchSeq = 0, searchAbort = null;
   var prefix = 'bridge-vokino:', appId = 'UMHvZ0dWqo.AnalogWatch';
+  var platform = window.FMTVPlatform;
+  if (platform) appId = platform.vokinoId;
   var legacyVoKinoId = appId, plusVoKinoId = 'FMTVVoKi01.VoKino', plusVoKinoInstalled = false;
-  try { tizen.application.getAppInfo(plusVoKinoId); plusVoKinoInstalled = true; appId = plusVoKinoId; } catch (e) {}
+  if (platform) { plusVoKinoId = appId; plusVoKinoInstalled = true; }
+  else try { tizen.application.getAppInfo(plusVoKinoId); plusVoKinoInstalled = true; appId = plusVoKinoId; } catch (e) {}
   var youtubeId = 'xvvl3S1TT1.TizenTubeStandalone';
   var youtubeStarterId = 'FMTVTube01.Starter';
   var serviceAvailable = false;
@@ -118,6 +121,7 @@
     return original.usable(key);
   };
   function signal(path, done) {
+    if (platform) { platform.signal(path, done); return; }
     if (!serviceAvailable) { if (done) done(); return; }
     var finished = false, abort = typeof AbortController !== 'undefined' ? new AbortController() : null;
     function finish() { if (finished) return; finished = true; clearTimeout(timer); if (done) done(); }
@@ -198,6 +202,14 @@
     bridge.lastAction = {id: ident, status: 'requesting'};
     function launchCard() {
       launchWithReturn(appId, function () { try {
+        if (platform) {
+          platform.openVoKino(ident, function (ok) {
+            bridge.lastAction.status = ok ? 'accepted' : 'error';
+            if (!ok && window.VoKinoProgress) VoKinoProgress.cancel();
+            if (done) done(ok);
+          });
+          return;
+        }
         var payload = new tizen.ApplicationControlData('PAYLOAD', [JSON.stringify({values: APP_BASE + '/view/' + ident})]);
         var control = new tizen.ApplicationControl('http://samsung.com/appcontrol/operation/eden', null, null, null, [payload]);
         tizen.application.launchAppControl(control, appId, function () {
@@ -359,7 +371,7 @@
   } catch (e) {}
   if (plusVoKinoInstalled && !localStorage.getItem('fmtv.vokino.plus-favorite.v1')) {
     var migrated = [];
-    Prefs.shelf().forEach(function (id) {
+    (Prefs.shelf() || (platform ? platform.defaultShelf() : [])).forEach(function (id) {
       var target = id === legacyVoKinoId ? plusVoKinoId : id;
       if (migrated.indexOf(target) < 0) migrated.push(target);
     });

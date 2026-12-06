@@ -11,3 +11,5 @@
 - IF installing VoKino+, pairing its TV-local session bridge or updating the account automatically after login -> read [[tizen/plus/README.md]]
 - IF publishing or reading the VoKino+ session bridge release -> read [[docs/releases/v1.5.1-plus.1.md]]
 - IF changing GitHub Actions triggers, draft PR checks or full pre-publication verification -> read [[.github/CI.md]]
+- IF installing Android TV Plus on Xiaomi, building the APK, using the Android session bridge, keyboard, native app links or system screensaver -> read [[android/plus/README.md]]
+- IF publishing or reading the first Android TV Plus APK release -> read [[docs/releases/v1.6.0-plus.1.md]]

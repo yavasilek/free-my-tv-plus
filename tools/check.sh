@@ -20,6 +20,9 @@ if [ "$what" = all ] || [ "$what" = android ]; then
   bash tools/test-remote.sh
   bash tools/test-order.sh
   bash tools/test-net.sh
+  python3 android/plus/build.py --debug
+  python3 android/plus/test_build.py
+  node android/plus/test_platform.mjs
 fi
 
 if [ "$what" = all ] || [ "$what" = web ]; then

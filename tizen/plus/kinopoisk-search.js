@@ -76,12 +76,13 @@
       .then(function (data) {
         if (mine !== seq) return;
         clearTimeout(timer); abort = null;
-        if (!/^[a-f0-9]{32}$/.test(data.kinopoiskHDId || '')) { state.opening = false; done(false, 'У этого фильма нет ссылки на карточку в ТВ-приложении Кинопоиска.'); return; }
+        if (!window.FMTVPlatform && !/^[a-f0-9]{32}$/.test(data.kinopoiskHDId || '')) { state.opening = false; done(false, 'У этого фильма нет ссылки на карточку в ТВ-приложении Кинопоиска.'); return; }
         if (app !== TopControls.kinopoiskApp()) { state.opening = false; done(false); return; }
         VoKinoBridge.launchWithReturn(app, function () {
           function finish(ok) { state.opening = false; if (!ok) VoKinoBridge.cancelReturn(); done(ok); }
           if (mine !== seq || app !== TopControls.kinopoiskApp()) { finish(false); return; }
           try {
+            if (window.FMTVPlatform) { FMTVPlatform.openKinopoisk(app, item.id, data.kinopoiskHDId, finish); return; }
             var payload = new tizen.ApplicationControlData('PAYLOAD', [JSON.stringify({values: JSON.stringify({filmId: data.kinopoiskHDId})})]);
             tizen.application.launchAppControl(new tizen.ApplicationControl('http://samsung.com/appcontrol/operation/eden_resume', null, null, null, [payload]), app, function () { finish(true); }, function () { finish(false); });
           } catch (e) { finish(false); }
