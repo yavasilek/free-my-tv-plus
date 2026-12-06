@@ -35,14 +35,18 @@ class AndroidPlusTests(unittest.TestCase):
         ns = '{http://schemas.android.com/apk/res/android}'
         root = ET.parse(HERE / 'AndroidManifest.xml').getroot()
         self.assertEqual(root.get('package'), 'io.freemytv.plus')
-        self.assertEqual(root.get(ns + 'versionCode'), '2000001')
+        self.assertEqual(root.get(ns + 'versionCode'), '2010001')
         permissions = {node.get(ns + 'name') for node in root.findall('uses-permission')}
-        self.assertEqual(permissions, {'android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE'})
+        self.assertEqual(permissions, {'android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', 'android.permission.REQUEST_INSTALL_PACKAGES'})
         app = root.find('application')
         self.assertEqual(app.get(ns + 'allowBackup'), 'false')
         self.assertIsNone(app.get(ns + 'debuggable'))
         self.assertEqual(len(app.findall('receiver')), 0)
-        self.assertEqual(len(app.findall('provider')), 0)
+        providers = app.findall('provider')
+        self.assertEqual(len(providers), 1)
+        self.assertEqual(providers[0].get(ns + 'name'), '.ApkProvider')
+        self.assertEqual(providers[0].get(ns + 'exported'), 'false')
+        self.assertEqual(providers[0].get(ns + 'grantUriPermissions'), 'true')
 
     def test_native_network_policy(self):
         java = Path(os.environ.get('JAVA_HOME', '')) / 'bin'
@@ -52,6 +56,9 @@ class AndroidPlusTests(unittest.TestCase):
             subprocess.run([str(javac) if javac.is_file() else 'javac', '-encoding', 'UTF-8', '-d', directory,
                 str(HERE / 'java/NetworkPolicy.java'), str(HERE / 'tests/NetworkPolicyTest.java')], check=True)
             subprocess.run([str(runtime) if runtime.is_file() else 'java', '-cp', directory, 'io.freemytv.plus.NetworkPolicyTest'], check=True)
+            subprocess.run([str(javac) if javac.is_file() else 'javac', '-encoding', 'UTF-8', '-d', directory,
+                str(HERE / 'java/SmartTubePolicy.java'), str(HERE / 'tests/SmartTubePolicyTest.java')], check=True)
+            subprocess.run([str(runtime) if runtime.is_file() else 'java', '-cp', directory, 'io.freemytv.plus.SmartTubePolicyTest'], check=True)
 
 
 if __name__ == '__main__':

@@ -41,7 +41,7 @@ def assets():
     index = index.replace('</head>', '<link rel="stylesheet" href="android-settings.css">\n</head>')
     files['index.html'] = index.encode('utf-8')
     home = files['home.js'].decode('utf-8')
-    home = replace_once(home, "      {label: tr('Language'),", "      {label: 'Настройка Plus и Home Assistant', value: '›', step: function (d) { if (d >= 0) AndroidSettings.open(); }},\n      {label: tr('Language'),", 'Android setup row')
+    home = replace_once(home, "      {label: tr('Language'),", "      {label: 'SmartTube · установка и обновление', value: '›', step: function (d) { if (d >= 0) FMTVPlatform.call('smarttube'); }},\n      {label: 'Настройка Plus и Home Assistant', value: '›', step: function (d) { if (d >= 0) AndroidSettings.open(); }},\n      {label: tr('Language'),", 'Android setup and installer rows')
     home = replace_once(home, "function sheetOpen() { return ", "function sheetOpen() { return st.zone === 'android-settings' || ", 'Android setup blocks idle saver')
     home = replace_once(home, '      if (!saverOn) return;\n      var p = photos.length', '      if (!saverOn) return;\n      photos = saverPhotos();\n      var p = photos.length', 'Android Dream accepts photos that arrive after startup')
     home = replace_once(home, 'showAmbient: showAmbient, hideAmbient: hideAmbient,', 'showAmbient: showAmbient, hideAmbient: hideAmbient, saverRequest: function () { return saverOn && Prefs.saverWatch() && saverPick && Data.usable(saverPick.app) ? {id: saverPick.app} : null; },', 'Dream opens a photo through the real home activity')
@@ -137,7 +137,7 @@ def build(release=False, preview=False, output=None):
     dest = Path(output) if output else (ROOT / 'FreeMyTV-Plus-AndroidTV.apk' if release else out / 'FreeMyTV-Plus-debug.apk')
     run([tool('java'), '-jar', bt / 'lib/apksigner.jar', 'sign', '--ks', key, '--ks-pass', 'env:FMTV_PLUS_KEYSTORE_PASS', '--key-pass', 'env:FMTV_PLUS_KEYSTORE_PASS', '--out', dest, out / 'aligned.apk'], env=env)
     run([tool('java'), '-jar', bt / 'lib/apksigner.jar', 'verify', '--min-sdk-version', '26', dest])
-    print('Built Android TV Plus 2.0.0: ' + str(dest))
+    print('Built Android TV Plus 2.1.0: ' + str(dest))
     return dest
 
 

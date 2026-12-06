@@ -19,3 +19,5 @@
 - IF deciding which assistant instructions apply to Plus instead of the original launcher -> read [[AGENTS.md]]
 - IF merging upstream Free My TV 2.0, distinguishing native original Android features from Plus or updating the base again -> read [[docs/UPSTREAM.md]]
 - IF publishing or installing the combined Android and Samsung Plus 2.0 preview -> read [[docs/releases/v2.0.0-plus.1.md]]
+- IF installing or updating SmartTube from the Android Plus settings, checking APK trust or testing its native installer -> read [[android/plus/README.md]]
+- IF publishing the Android Plus 2.1 SmartTube installer release -> read [[docs/releases/v2.1.0-plus.1.md]]

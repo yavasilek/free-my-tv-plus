@@ -46,4 +46,12 @@ assert.equal(box.AndroidSettings.apply({climate:'http://public.example/api/webho
 assert.equal(box.AndroidSettings.apply({climate:'http://192.168.2.59:8123/api/webhook/'+'a'.repeat(32),relay:'',helper:'http://homeassistant.local:8765/',key:'FAKE_HELPER_KEY_'+'a'.repeat(32)}),true);
 assert.ok(values.has('fmtv.home.climate.v1'));assert.ok(values.has('fmtv.myshows.catalog.v1'));
 assert.equal(box.AndroidSettings.apply({climate:'',relay:'http://homeassistant.local:8123/api/webhook/'+'a'.repeat(24),helper:'',key:''}),true,'Existing 24-character progress webhook IDs remain supported');
-console.log('Passed: Android installed apps/favorites, native card launch, JSON/204/binary transport, abort, sanitized errors, private session rotation/logout and validated Home Assistant setup.');
+let savedShelf=['io.freemytv.plus.vokino','ru.ivi.client'], installedNotice=true;
+installed.push({id:'org.smarttube.stable',service:'youtube',preferred:true});
+box.Prefs={shelf:()=>savedShelf,set:(key,value)=>{assert.equal(key,'shelf');savedShelf=Array.from(value);}};
+box.FreeMyTV={poke(){}};
+const nativeCall=box.FmtvAndroid.call;
+box.FmtvAndroid.call=(action,text)=>action==='smarttubeInstalled'?JSON.stringify({installed:installedNotice?(installedNotice=false,true):false}):nativeCall(action,text);
+box.AndroidPlus.resume();assert.deepEqual(savedShelf,['io.freemytv.plus.vokino','ru.ivi.client','org.smarttube.stable'],'An explicit installation appends SmartTube without removing or reordering favorites');
+box.AndroidPlus.resume();assert.equal(savedShelf.filter(id=>id==='org.smarttube.stable').length,1,'Returning again cannot duplicate the tile');
+console.log('Passed: Android installed apps/favorites, native card launch, JSON/204/binary transport, abort, sanitized errors, private session rotation/logout, Home Assistant setup and SmartTube installation dock refresh.');

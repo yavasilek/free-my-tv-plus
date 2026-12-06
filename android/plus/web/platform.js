@@ -32,6 +32,14 @@
     },
     resume: function () {
       visible = true;
+      if (window.FreeMyTV && window.Prefs && call('smarttubeInstalled').installed === true) {
+        apps();
+        if (installed.some(function (app) { return app.id === 'org.smarttube.stable'; })) {
+          var favorites = (Prefs.shelf() || FMTVPlatform.defaultShelf()).slice();
+          if (favorites.indexOf('org.smarttube.stable') < 0) favorites.push('org.smarttube.stable');
+          Prefs.set('shelf', favorites);
+        }
+      }
       if (window.VoKinoSession) VoKinoSession.refresh();
       document.dispatchEvent(new Event('visibilitychange'));
       if (window.FreeMyTV) FreeMyTV.poke();

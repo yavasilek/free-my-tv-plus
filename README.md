@@ -4,7 +4,7 @@
 
 Публичный форк [Free My TV](https://github.com/simbasjungles/free-my-tv) с русским интерфейсом дополнений. Основа — **Free My TV 2.0.0**. Наши дополнения Plus доступны на **Android TV 8+** и **Samsung Tizen 6+**. Android Plus имеет отдельный пакет `io.freemytv.plus`; исходные сборки оригинала сохранены.
 
-[Скачать APK для Android TV / Xiaomi](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.0.0-plus.1/FreeMyTV-Plus-AndroidTV.apk) · [Установка Android](android/plus/README.md) · [Стабильный релиз Samsung](https://github.com/yavasilek/free-my-tv-plus/releases/latest) · [Настройка Samsung](tizen/plus/README.md)
+[Скачать APK для Android TV / Xiaomi](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.1.0-plus.1/FreeMyTV-Plus-AndroidTV.apk) · [Установка Android](android/plus/README.md) · [Стабильный релиз Samsung](https://github.com/yavasilek/free-my-tv-plus/releases/latest) · [Настройка Samsung](tizen/plus/README.md)
 
 **Начните здесь:** [пошаговая установка](INSTALL.md) · [готовое задание для Codex и других помощников](docs/ASSISTANT.md#готовое-задание-для-помощника) · [свой Home Assistant](docs/HOME_ASSISTANT.md).
 
@@ -12,7 +12,7 @@
 
 | Платформа | Наши дополнения | Установка |
 | --- | --- | --- |
-| Android TV / Google TV 8+ | Plus 2.0.0, предварительный выпуск; платформа проверялась в эмуляторе Android TV 9 | Готовый подписанный APK; встроенный VoKino+ |
+| Android TV / Google TV 8+ | Plus 2.1.0, предварительный выпуск; проверялся в эмуляторе Android TV 9 | Готовый подписанный APK; встроенный VoKino+ |
 | Samsung Tizen 6+ | Plus 2.0.0, предварительный; прежняя стабильная 1.5.1 проверялась на AU7170 | Два `.wgt`, подписанных вашим Samsung Partner certificate |
 | LG webOS | Сохранена исходная версия оригинала; дополнения Plus пока не перенесены | Сборка `.ipk` из исходников |
 
@@ -54,6 +54,7 @@
 | Погода и умный дом | Уличная погода, температура и влажность комнат Home Assistant на главной и заставках |
 | Две заставки | Часы или фотографии с кадрами VoKino, названием, часами, погодой и домашними показаниями |
 | Просмотр с заставки | OK открывает карточку показанного фильма, если включено «Смотреть с заставки» |
+| Установка SmartTube | Android: Настройки → SmartTube, загрузка официального стабильного APK, проверка суммы и подписи, системная установка и добавление в док |
 | YouTube | На Android открывается установленный SmartTube или YouTube; TizenTube+ для Samsung проверяет готовность прокси и сети |
 | Оформление TizenTube | Дополнение Samsung: своя иконка и начальные настройки рекламы, SponsorBlock и DeArrow; на Android настройки задаются в SmartTube |
 | Входы ТВ | Редактор порядка и видимости доступных HDMI и телеканалов; открытие через API соответствующей платформы |
@@ -124,7 +125,7 @@
 
 ## Скачать и установить
 
-**Android TV / Xiaomi:** скачайте [готовый APK 2.0.0](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.0.0-plus.1/FreeMyTV-Plus-AndroidTV.apk), перенесите на телевизор и откройте файловым менеджером. VoKino+ уже внутри. Никаких личных аккаунтов и домашних адресов владельца репозитория в сборке нет. [Инструкция](android/plus/README.md) объясняет настройку каталогов, вход, Home Assistant и системную заставку. [Android-релиз и SHA-256](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.0-plus.1).
+**Android TV / Xiaomi:** скачайте [готовый APK 2.1.0](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.1.0-plus.1/FreeMyTV-Plus-AndroidTV.apk), перенесите на телевизор и откройте файловым менеджером. VoKino+ уже внутри. Никаких личных аккаунтов и домашних адресов владельца репозитория в сборке нет. [Инструкция](android/plus/README.md) объясняет настройку каталогов, вход, Home Assistant и системную заставку. [Android-релиз и SHA-256](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.1.0-plus.1).
 
 **Samsung:** в [предварительном релизе 2.0](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.0-plus.1) опубликованы пакеты ниже. [Прежний стабильный Samsung 1.5.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v1.5.1-plus.1) остаётся доступен.
 

@@ -28,13 +28,14 @@ public final class HomeActivity extends Activity {
     private CatalogNetwork network;
     private AppIndex apps;
     private SessionStore sessions;
+    private SmartTubeInstaller smartTube;
     private volatile boolean closed;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
-        apps = new AppIndex(this); sessions = new SessionStore(this);
+        apps = new AppIndex(this); sessions = new SessionStore(this); smartTube = new SmartTubeInstaller(this);
         try {
             web = new WebView(this); LocalWeb.configure(web, false);
             network = new CatalogNetwork((id, result) -> script("window.AndroidPlus&&AndroidPlus.complete(" + JSONObject.quote(id) + "," + result.toString() + ");"));
@@ -47,8 +48,8 @@ public final class HomeActivity extends Activity {
         }
     }
     private void script(String text) { if (web != null && !closed) web.post(() -> { if (!closed) web.evaluateJavascript(text.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"), null); }); }
-    @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); script("window.AndroidPlus&&AndroidPlus.resume();"); } }
-    @Override protected void onPause() { if (web != null) { script("window.AndroidPlus&&AndroidPlus.pause&&AndroidPlus.pause();"); web.onPause(); } super.onPause(); }
+    @Override protected void onResume() { super.onResume(); if (smartTube != null) smartTube.resume(); if (web != null) { web.onResume(); script("window.AndroidPlus&&AndroidPlus.resume();"); } }
+    @Override protected void onPause() { if (smartTube != null) smartTube.pause(); if (web != null) { script("window.AndroidPlus&&AndroidPlus.pause&&AndroidPlus.pause();"); web.onPause(); } super.onPause(); }
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); script("window.AndroidPlus&&AndroidPlus.resume();"); deferredLaunch(); }
     private void deferredLaunch() {
         String raw = getIntent().getStringExtra("launch-request");
@@ -63,7 +64,7 @@ public final class HomeActivity extends Activity {
         } catch (Exception ignored) {}
     }
     @Override public void onBackPressed() { script("window.AndroidPlus&&AndroidPlus.back();"); }
-    @Override protected void onDestroy() { closed = true; if (network != null) network.close(); if (web != null) { web.removeJavascriptInterface("FmtvAndroid"); web.destroy(); } super.onDestroy(); }
+    @Override protected void onDestroy() { closed = true; if (smartTube != null) smartTube.close(); if (network != null) network.close(); if (web != null) { web.removeJavascriptInterface("FmtvAndroid"); web.destroy(); } super.onDestroy(); }
 
     private boolean ui(Callable<Boolean> task) {
         try { FutureTask<Boolean> pending = new FutureTask<>(task); runOnUiThread(pending); return pending.get(3, TimeUnit.SECONDS); }
@@ -115,14 +116,17 @@ public final class HomeActivity extends Activity {
                 if (action.equals("apps")) return apps.apps().toString();
                 if (action.equals("inputs")) return apps.inputs().toString();
                 if (action.equals("session")) return sessions.read();
+                if (action.equals("smarttubeInstalled")) return new JSONObject().put("installed", smartTube.consumeInstalled()).toString();
+                if (action.equals("smarttubeStatus")) return new JSONObject().put("busy", smartTube.busy()).toString();
                 if (action.equals("about")) {
-                    JSONObject about = new JSONObject().put("model", Build.MANUFACTURER + " " + Build.MODEL).put("system", "Android TV " + Build.VERSION.RELEASE).put("version", "2.0.0").put("zone", TimeZone.getDefault().getID());
+                    JSONObject about = new JSONObject().put("model", Build.MANUFACTURER + " " + Build.MODEL).put("system", "Android TV " + Build.VERSION.RELEASE).put("version", "2.1.0").put("zone", TimeZone.getDefault().getID());
                     android.content.pm.PackageInfo engine = WebView.getCurrentWebViewPackage(); if (engine != null) about.put("webview", engine.versionName);
                     return about.toString();
                 }
                 if (action.equals("cancel")) { network.cancel(value.optString("id")); return "{}"; }
                 boolean ok;
                 if (action.equals("launch")) ok = ui(() -> apps.launch(value));
+                else if (action.equals("smarttube")) ok = ui(() -> { smartTube.open(); return true; });
                 else if (action.equals("settings")) ok = ui(() -> settings(Settings.ACTION_SETTINGS));
                 else if (action.equals("back")) ok = ui(() -> { moveTaskToBack(true); return true; });
                 else if (action.equals("setup")) ok = ui(() -> { setup(value); return true; });

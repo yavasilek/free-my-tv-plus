@@ -8,7 +8,7 @@
 
 | Телевизор | Что скачать | Статус |
 | --- | --- | --- |
-| Xiaomi и другие **Android TV / Google TV 8.0+** | [FreeMyTV-Plus-AndroidTV.apk](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.0.0-plus.1/FreeMyTV-Plus-AndroidTV.apk) | 2.0.0, предварительный выпуск, VoKino+ внутри |
+| Xiaomi и другие **Android TV / Google TV 8.0+** | [FreeMyTV-Plus-AndroidTV.apk](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.1.0-plus.1/FreeMyTV-Plus-AndroidTV.apk) | 2.1.0, предварительный выпуск, VoKino+ внутри |
 | **Samsung Tizen 6+** | Два WGT из [v2.0.0-plus.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.0-plus.1) | Предварительная 2.0; нужна своя подпись |
 | LG webOS | [Документация оригинала](README.upstream.md) | Оригинал сохранён; **дополнений Plus для LG нет** |
 
@@ -16,16 +16,16 @@
 
 ## Android TV / Google TV: готовый APK
 
-1. Скачайте **FreeMyTV-Plus-AndroidTV.apk** выше. GitHub **Latest** пока ведёт к прежнему стабильному Samsung 1.5.1; новые Android и Samsung 2.0 находятся в общем предварительном релизе.
+1. Скачайте **FreeMyTV-Plus-AndroidTV.apk** выше. GitHub **Latest** пока ведёт к прежнему стабильному Samsung 1.5.1; Android 2.1 и Samsung 2.0 находятся в своих предварительных релизах.
 2. Перенесите APK флешкой или приложением передачи файлов. Откройте файловым менеджером на ТВ и разрешите **ему** установку из этого источника, если Android спросит.
 3. Установите и откройте **Free My TV Plus**. Появится также ярлык **VoKino+**, входящий в тот же APK.
 4. Войдите в свой аккаунт в **VoKino+**, закройте его долгим Back и проверьте личную историю оболочки. Вход в другое приложение VoKino сессию Plus не обновляет.
-5. Установите нужные Кинопоиск, Иви, Emby и YouTube/SmartTube отдельно. В Plus удерживайте OK на доке и добавьте приложения в избранное. В редакторе ← → меняют их порядок.
+5. Для YouTube без рекламы откройте **Настройки → SmartTube · установка и обновление** и выберите **Скачать и установить**. Разрешите установку из Plus в системном окне, вернитесь Back и подтвердите установку: SmartTube добавится в док. Кинопоиск, Иви, Emby и обычный YouTube устанавливаются отдельно. В Plus удерживайте OK на доке и добавьте приложения в избранное. В редакторе ← → меняют их порядок.
 6. Настройте город, каталоги и вкладки, общий поиск и док. Кинопоиску нужен свой ключ [Kinopoisk API Unofficial](https://kinopoiskapiunofficial.tech), вводимый в настройках ТВ. VoKino и Иви ключа поиска не требуют.
 
 Можно пользоваться Plus по ярлыку. Для выбора главным экраном откройте **Настройки → Настройка Plus и Home Assistant → Выбрать главный экран Android TV**. Если прошивка не разрешает выбор, оставьте запуск по ярлыку. В том же меню есть переход к системной заставке Android: выберите **Free My TV Plus**.
 
-Samsung-сертификат, root, ADB, отключение штатного launcher и разрешение доступности для APK не нужны. На Android вместо TizenTube используется отдельный SmartTube или YouTube. [Подробности Android](android/plus/README.md).
+Samsung-сертификат, root, ADB, отключение штатного launcher и разрешение доступности для APK не нужны. На Android вместо TizenTube используется SmartTube (его установка доступна в настройках Plus) или обычный YouTube. [Подробности Android](android/plus/README.md).
 
 ### Обновление и контрольная сумма
 

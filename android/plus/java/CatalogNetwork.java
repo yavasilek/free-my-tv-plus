@@ -37,7 +37,7 @@ final class CatalogNetwork {
                 connection.setInstanceFollowRedirects(false);
                 connection.setConnectTimeout(12000); connection.setReadTimeout(20000);
                 connection.setUseCaches(false); connection.setRequestMethod(method);
-                connection.setRequestProperty("User-Agent", "FreeMyTVPlus-Android/2.0.0");
+                connection.setRequestProperty("User-Agent", "FreeMyTVPlus-Android/2.1.0");
                 JSONObject headers = opts.optJSONObject("headers");
                 if (headers != null) for (Iterator<String> it = headers.keys(); it.hasNext();) {
                     String key = it.next(), value = headers.optString(key);

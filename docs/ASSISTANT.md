@@ -29,10 +29,10 @@ Home Assistant и MyShows: [не нужны / подключить свой се
 ## Порядок работы
 
 1. Определите модель, ОС, текущую версию и наличие прежнего сертификата. IP ТВ и компьютера нужны для сетевой установки Samsung, но не обязательны для установки Android APK файловым менеджером.
-2. Выберите [общий предварительный выпуск Android/Samsung v2.0.0-plus.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.0-plus.1). Прежний стабильный Samsung 1.5.1 остаётся **Latest**. [Матрица обновления основы](UPSTREAM.md) указывает, какие функции оригинала доступны в Plus. Не подменяйте Plus оригинальным приложением.
+2. Выберите [Android v2.1.0-plus.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.1.0-plus.1) или [Samsung v2.0.0-plus.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.0-plus.1). Прежний стабильный Samsung 1.5.1 остаётся **Latest**. [Матрица обновления основы](UPSTREAM.md) указывает, какие функции оригинала доступны в Plus. Не подменяйте Plus оригинальным приложением.
 3. Установите по INSTALL.md. Владелец разрешает источник Android или включает Developer Mode Samsung и входит в Samsung для сертификата. На Samsung оба WGT подписываются одним author certificate.
 4. Подключите свой VoKino+ и проверьте историю после возврата и обновление сессии после повторного входа. Токен не выводите и в URL не добавляйте.
-5. Настройте избранное, каталоги/вкладки, поиск, город и заставку. Home Assistant подключайте только по запросу.
+5. На Android установите SmartTube прямо через Настройки → SmartTube; разрешение источника и системное подтверждение выполняет владелец. Не ищите сторонние APK и не обходите проверку подписи. Настройте избранное, каталоги/вкладки, поиск, город и заставку. Home Assistant подключайте только по запросу.
 6. Выполните чек-лист INSTALL.md на целевом ТВ. Владелец подтверждает воспроизведение и нужные карточки. Для MyShows сначала чтение, затем реальная новая отметка; фиктивных просмотров не создавайте.
 7. Передайте версии, способ запуска, место хранения сертификата без пароля, выполненные проверки и ограничения. В отчёт не копируйте секреты.
 
@@ -70,6 +70,7 @@ cd free-my-tv-plus
 | Док, кнопки, климат | `tizen/plus/favorites.js`, `dock-style.*`, `top-controls.js`, `home-climate.*`, `home-assistant-integration/` |
 | Возврат Samsung и YouTube | `tizen/plus/autostart.js`, `tizentube-starter.*`, `tizentube.py` |
 | Android Plus | `android/plus/build.py`, `java/`, `web/`; мост `FMTVPlatform` |
+| Установка SmartTube | `android/plus/java/SmartTubeInstaller.java`, `SmartTubePolicy.java`, `ApkProvider.java`; фиксированный официальный источник, хеш и подпись, интерактивный установщик Android |
 | Сессия/заставка Android | `android/plus/java/SessionStore.java`, `VoKinoActivity.java`, `PlusDream.java` |
 | Оригинальный Android | `app/`, `build.sh`, пакет `io.freemytv` |
 | Происхождение и лицензии | `LICENSE`, [авторство Plus](../tizen/plus/README.md#авторство) |
