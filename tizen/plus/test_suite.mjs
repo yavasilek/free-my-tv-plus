@@ -85,7 +85,9 @@ for (const req of b.requests) {assert.equal(req.options.redirect, 'error'); asse
 assert.equal(b.store.get('fmtv.vokino.feed.v5').includes(account.token), false, 'Feed cache must never contain credentials');
 b.box.document.hidden = true; b.box.VoKinoBridge.refresh(true); await flush(); assert.equal(b.requests.length, 2);
 b.box.TV.launch('bridge-vokino:' + id1, null, ok => assert.equal(ok, true));
-assert.equal(JSON.parse(b.launches[0].control.data[0].value[0]).values, 'https://api.vokino.org/v2/view/' + id1);
+const vokinoTarget=JSON.parse(b.launches[0].control.data[0].value[0]).values;
+assert.equal(vokinoTarget,'http://api.vokino.pro/v2/view/'+id1,'Card launch follows the installed VoKino API prefix, independently of the account/feed mirror');
+assert.equal(vokinoTarget.indexOf('http://api.vokino.pro/v2'),0,'VoKino can recognize the launch URL and append its own current session');
 assert.equal(JSON.stringify(b.launches).includes(account.token), false, 'App launch payload must not contain credentials');
 const bad = boot({'fmtv.vokino.account': JSON.stringify({...account, base: 'https://foreign.invalid/v2'})});
 bad.box.VoKinoBridge.refresh(true); await flush(); assert.equal(bad.requests.some(r => r.url.includes(account.token)), false);

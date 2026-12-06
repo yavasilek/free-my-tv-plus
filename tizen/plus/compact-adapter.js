@@ -3,6 +3,9 @@
   'use strict';
   if (window.VoKinoBridge) return;
   var PUBLIC_BASE = 'https://api.vokino.pro/v2';
+  // VoKino 1.1.1 attaches its own session only to this exact API prefix (including HTTP).
+  // Launch URLs carry no credentials; our account/feed requests continue to use HTTPS.
+  var APP_BASE = 'http://api.vokino.pro/v2';
   var ALLOWED = ['https://api.vokino.pro/v2', 'https://api.vokino.co/v2', 'https://api.vokino.org/v2', 'https://api.vokino.tv/v2'];
   var CACHE = 'fmtv.vokino.feed.v5', ACCOUNT = 'fmtv.vokino.account';
   var SEARCH = 'fmtv.vokino.search.v1', searchSeq = 0, searchAbort = null;
@@ -187,11 +190,11 @@
     }
     var ident = id.slice(prefix.length);
     if (!/^[a-f0-9]{24}$/.test(ident)) { if (done) done(false); return; }
-    var a = account(), base = a ? a.base : PUBLIC_BASE;
+    var a = account();
     bridge.lastAction = {id: ident, status: 'requesting'};
     function launchCard() {
       launchWithReturn(appId, function () { try {
-        var payload = new tizen.ApplicationControlData('PAYLOAD', [JSON.stringify({values: base + '/view/' + ident})]);
+        var payload = new tizen.ApplicationControlData('PAYLOAD', [JSON.stringify({values: APP_BASE + '/view/' + ident})]);
         var control = new tizen.ApplicationControl('http://samsung.com/appcontrol/operation/eden', null, null, null, [payload]);
         tizen.application.launchAppControl(control, appId, function () {
           bridge.lastAction.status = 'accepted'; if (done) done(true);

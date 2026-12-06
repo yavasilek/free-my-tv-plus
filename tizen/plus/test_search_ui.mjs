@@ -463,7 +463,7 @@ try{
   const expectedMovie=await full.eval(()=>Data.showcase().find(p=>p.title===document.querySelector('#saver .title').textContent).id.slice(7));
   await full.keyboard.press('Enter');
   await full.waitForFunction(()=>window.__saverLaunches.length===1);
-  assert.deepEqual(await full.eval(()=>window.__saverLaunches),[{id:'UMHvZ0dWqo.AnalogWatch',uri:'https://api.vokino.pro/v2/view/'+expectedMovie}]);
+  assert.deepEqual(await full.eval(()=>window.__saverLaunches),[{id:'UMHvZ0dWqo.AnalogWatch',uri:'http://api.vokino.pro/v2/view/'+expectedMovie}]);
   await full.eval(()=>{Prefs.set('saverWatch',false);FreeMyTV.showSaver();});
   assert.equal(await full.locator('#saver .hint').textContent(),'');
   await full.keyboard.press('Enter');
