@@ -1,5 +1,10 @@
 # Free My TV: notes for Claude
 
+> **Free My TV Plus:** this file preserves the original project's guide. Start this fork with
+> [AGENTS.md](AGENTS.md), [INSTALL.md](INSTALL.md) and [docs/ASSISTANT.md](docs/ASSISTANT.md).
+> The original Android launcher replacement below is not the Plus installation procedure.
+> Plus uses `io.freemytv.plus` and never requires disabling the stock launcher or setup apps.
+
 A home screen for Google TV and Android TV that replaces the stock one, plus a settings app that switches between
 Free My TV and the TV's original home screen. A plain Android app in Java, built without Gradle by `build.sh`.
 LG TVs (webOS) and Samsung TVs (Tizen) get the same home screen as a web app: `web/`, packed by `webos/` and `tizen/`

@@ -1,5 +1,22 @@
-# Free My TV: guide for AI assistants
+# Free My TV Plus: инструкции для помощника
 
-The full guide is [CLAUDE.md](CLAUDE.md): read it first and follow it (it is written for any assistant, not only
-Claude Code). Most people ask in plain words, like "Install Free My TV on my TV at 192.168.1.50. I live in Lisbon.",
-and don't know what a terminal is: explain each step simply, and ask before anything that changes their TV or computer.
+Это форк **yavasilek/free-my-tv-plus**, рабочая ветка — **main**. Сохраняйте дополнения Plus и исходные сборки оригинала.
+
+1. Начните с [README.md](README.md) и [INSTALL.md](INSTALL.md).
+2. Порядок работы, готовое задание, карта кода и проверки — [docs/ASSISTANT.md](docs/ASSISTANT.md).
+3. Свой Home Assistant и MyShows — [docs/HOME_ASSISTANT.md](docs/HOME_ASSISTANT.md). Интеграция необязательна.
+4. Подробности платформ: [Android Plus](android/plus/README.md), [Samsung Plus](tizen/plus/README.md).
+
+`CLAUDE.md` и `README.upstream.md` — сохранённая документация **оригинала**. Его процедура замены Android launcher не относится к Plus. `build.sh` собирает оригинальный `io.freemytv`; Plus собирает `android/plus/build.py` в `io.freemytv.plus`. `tizen/install.py` по умолчанию выбирает оригинальный WGT: для Plus указывайте пакеты явно по INSTALL.md.
+
+## Обязательные правила
+
+- Android Plus не требует отключения штатного launcher, `setupwraith`, других системных приложений, root или ADB-watchdog. Выбор системного главного экрана оставьте владельцу.
+- Не удаляйте приложение и не очищайте данные ради обхода несовпадения подписи. Сначала найдите прежний сертификат; переустановку с потерей данных согласуйте отдельно.
+- На Samsung оба WGT подписываются одним author certificate и Samsung Partner distributor certificate с DUID целевого ТВ. Храните ключи вне Git и автоматически очищаемой папки загрузок.
+- Используйте только сервер, аккаунты и ключи владельца новой установки. Не копируйте личные настройки автора. Пароли/токены вводятся локально, не в чат; cookies, сертификаты и секреты не входят в логи и сборку. Публичный Samsung-пакет собирайте с `--generic`.
+- Не создавайте тестовые галочки MyShows. Проверяйте существующие серии с `probe: true`; доставка события не доказывает новую отметку.
+- Запрос установки разрешает обычные обратимые шаги; повторно спрашивать о каждой команде не нужно. Удаление данных, смена системных настроек и публикация требуют соответствующего разрешения владельца.
+- Перед push выполните полные проверки из docs/ASSISTANT.md и действующие локальные preflight/hooks. Не обходите проверки. Подтвердите точный коммит, CI и публичные артефакты.
+- В `gh` всегда указывайте `-R yavasilek/free-my-tv-plus`: fork может направлять команды в upstream. Не изменяйте ветки и релизы исходного проекта.
+- Не выдавайте эмулятор за физический ТВ: Android Plus пока предварительный. Реальное воспроизведение и совместимость конкретного Xiaomi подтверждает владелец.

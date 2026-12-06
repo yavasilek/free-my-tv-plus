@@ -13,3 +13,7 @@
 - IF changing GitHub Actions triggers, draft PR checks or full pre-publication verification -> read [[.github/CI.md]]
 - IF installing Android TV Plus on Xiaomi, building the APK, using the Android session bridge, keyboard, native app links or system screensaver -> read [[android/plus/README.md]]
 - IF publishing or reading the first Android TV Plus APK release -> read [[docs/releases/v1.6.0-plus.1.md]]
+- IF installing Plus from a release, choosing a platform, signing both WGTs, updating safely or troubleshooting installation -> read [[INSTALL.md]]
+- IF handing installation or development to Codex or another assistant, finding the code map or complete checks -> read [[docs/ASSISTANT.md]]
+- IF connecting a new owner's Home Assistant, sensors, MyShows helper, separate catalog and relay keys or auto-mark diagnostics -> read [[docs/HOME_ASSISTANT.md]]
+- IF deciding which assistant instructions apply to Plus instead of the original launcher -> read [[AGENTS.md]]
