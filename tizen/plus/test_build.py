@@ -43,7 +43,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(original, before, 'Default builds must remain untouched')
         ns = {'t': 'http://tizen.org/ns/widgets', 'w': 'http://www.w3.org/ns/widgets'}
         manifest = ET.fromstring(app['config.xml'])
-        self.assertEqual(manifest.get('version'), '1.5.1')
+        self.assertEqual(manifest.get('version'), '2.0.0')
         self.assertEqual(manifest.find('w:name', ns).text, 'Free My TV Plus')
         self.assertEqual(manifest.find('t:application', ns).get('required_version'), '6.0')
         self.assertEqual(manifest.find('t:setting', ns).get('background-support'), 'disable')
@@ -55,7 +55,7 @@ class BuildTests(unittest.TestCase):
         self.assertLess(app['index.html'].index(b'vokino-adapter.js'), app['index.html'].index(b'home.js'))
         self.assertIn(b'VoKinoBridge.turnPage', app['home.js'])
         self.assertIn(b'class="lite"', app['index.html'])
-        self.assertEqual(ET.fromstring(before['config.xml']).get('version'), '1.5.0')
+        self.assertEqual(ET.fromstring(before['config.xml']).get('version'), '2.0.0')
         privileges = {p.get('name') for p in manifest.findall('t:privilege', ns)}
         self.assertIn('http://tizen.org/privilege/filesystem.read', privileges)
         self.assertIn('http://tizen.org/privilege/filesystem.write', privileges)

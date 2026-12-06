@@ -2,9 +2,9 @@
 
 **Главный экран для Android TV / Google TV и Samsung Tizen: кино, YouTube, MyShows и умный дом с управлением обычным пультом.**
 
-Публичный форк [Free My TV](https://github.com/simbasjungles/free-my-tv) с русским интерфейсом дополнений. Основа — **Free My TV 1.5.0**. Наши дополнения Plus доступны на **Android TV 8+** и **Samsung Tizen 6+**. Android Plus имеет отдельный пакет `io.freemytv.plus`; исходные сборки оригинала сохранены.
+Публичный форк [Free My TV](https://github.com/simbasjungles/free-my-tv) с русским интерфейсом дополнений. Основа — **Free My TV 2.0.0**. Наши дополнения Plus доступны на **Android TV 8+** и **Samsung Tizen 6+**. Android Plus имеет отдельный пакет `io.freemytv.plus`; исходные сборки оригинала сохранены.
 
-[Скачать APK для Android TV / Xiaomi](https://github.com/yavasilek/free-my-tv-plus/releases/download/v1.6.0-plus.1/FreeMyTV-Plus-AndroidTV.apk) · [Установка Android](android/plus/README.md) · [Стабильный релиз Samsung](https://github.com/yavasilek/free-my-tv-plus/releases/latest) · [Настройка Samsung](tizen/plus/README.md)
+[Скачать APK для Android TV / Xiaomi](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.0.0-plus.1/FreeMyTV-Plus-AndroidTV.apk) · [Установка Android](android/plus/README.md) · [Стабильный релиз Samsung](https://github.com/yavasilek/free-my-tv-plus/releases/latest) · [Настройка Samsung](tizen/plus/README.md)
 
 **Начните здесь:** [пошаговая установка](INSTALL.md) · [готовое задание для Codex и других помощников](docs/ASSISTANT.md#готовое-задание-для-помощника) · [свой Home Assistant](docs/HOME_ASSISTANT.md).
 
@@ -12,11 +12,15 @@
 
 | Платформа | Наши дополнения | Установка |
 | --- | --- | --- |
-| Android TV / Google TV 8+ | Plus 1.6.0, первый предварительный выпуск; проверялся в эмуляторе Android TV 9 | Готовый подписанный APK; встроенный VoKino+ |
-| Samsung Tizen 6+ | Plus 1.5.1, проверялся на AU7170 | Два `.wgt`, подписанных вашим Samsung Partner certificate |
+| Android TV / Google TV 8+ | Plus 2.0.0, предварительный выпуск; платформа проверялась в эмуляторе Android TV 9 | Готовый подписанный APK; встроенный VoKino+ |
+| Samsung Tizen 6+ | Plus 2.0.0, предварительный; прежняя стабильная 1.5.1 проверялась на AU7170 | Два `.wgt`, подписанных вашим Samsung Partner certificate |
 | LG webOS | Сохранена исходная версия оригинала; дополнения Plus пока не перенесены | Сборка `.ipk` из исходников |
 
-Физический Xiaomi S-серии пока не проверен. Первый Android-выпуск отмечен как предварительный, чтобы его можно было установить и проверить на конкретном телевизоре.
+Физический Xiaomi S-серии пока не проверен. Выпуск 2.0 отмечен как предварительный, чтобы его можно было установить и проверить на конкретном телевизоре.
+
+## Что нового из оригинала 2.0
+
+Маленькие часы на главной, тема по расписанию, выбор размытия фона и новые переводы. Перенесена вся история оригинала; Plus сохраняет свои каталоги, поиск, сессию VoKino+, MyShows и возврат. Новые нативные экраны оригинала — Plex, папки, экспорт настроек и другие — находятся в сохранённой исходной Android-сборке, а не в WebView-приложении Plus. [Подробная матрица](docs/UPSTREAM.md).
 
 ## Все возможности Plus
 
@@ -120,9 +124,9 @@
 
 ## Скачать и установить
 
-**Android TV / Xiaomi:** скачайте [готовый APK 1.6.0](https://github.com/yavasilek/free-my-tv-plus/releases/download/v1.6.0-plus.1/FreeMyTV-Plus-AndroidTV.apk), перенесите на телевизор и откройте файловым менеджером. VoKino+ уже внутри. Никаких личных аккаунтов и домашних адресов владельца репозитория в сборке нет. [Инструкция](android/plus/README.md) объясняет настройку каталогов, вход, Home Assistant и системную заставку. [Android-релиз и SHA-256](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v1.6.0-plus.1).
+**Android TV / Xiaomi:** скачайте [готовый APK 2.0.0](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.0.0-plus.1/FreeMyTV-Plus-AndroidTV.apk), перенесите на телевизор и откройте файловым менеджером. VoKino+ уже внутри. Никаких личных аккаунтов и домашних адресов владельца репозитория в сборке нет. [Инструкция](android/plus/README.md) объясняет настройку каталогов, вход, Home Assistant и системную заставку. [Android-релиз и SHA-256](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.0-plus.1).
 
-**Samsung:** в [стабильном релизе](https://github.com/yavasilek/free-my-tv-plus/releases/latest) опубликованы:
+**Samsung:** в [предварительном релизе 2.0](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.0-plus.1) опубликованы пакеты ниже. [Прежний стабильный Samsung 1.5.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v1.5.1-plus.1) остаётся доступен.
 
 - `FreeMyTV-Plus-tizen.wgt` — общая сборка Samsung **без подписи и личных настроек**;
 - `VoKino-Plus-tizen.wgt` — отдельный VoKino+ для автоматического подключения аккаунта к оболочке;
@@ -131,7 +135,7 @@
 
 Перед установкой `.wgt` подпишите пакет собственным **Samsung Partner certificate** с разрешением для вашего ТВ. Для обновления установленного Free My TV требуется прежний авторский сертификат. Идентификатор приложения — `FreeMyTVio.FreeMyTV`: Plus обновляет то же приложение, а не создаёт параллельную копию. Удаление приложения может потерять его настройки.
 
-Сборка Samsung — **v1.5.1-plus.1** на базе Free My TV **1.5.0**; версия виджета Plus — **1.5.1**, VoKino+ — **1.0.0**. Обновление основы до Free My TV 2.0 в эти сборки не входит.
+Сборка Samsung — **v2.0.0-plus.1** на базе Free My TV **2.0.0**; версия виджета Plus — **2.0.0**, VoKino+ — **1.0.0**. [Матрица переноса 2.0](docs/UPSTREAM.md) отделяет общие новшества Plus от нативных экранов оригинального Android-приложения.
 
 Для автоматического подключения установите оба `.wgt`, подписанных **одним авторским сертификатом**, и входите в аккаунт через **VoKino+**. Сессия передаётся через доверенные порты Tizen и сохраняется только в приватных хранилищах этого телевизора. Компьютер и Home Assistant для её обновления не нужны. Пароль оболочка не получает. Интерфейс VoKino загружается с серверов самого сервиса; его код в пакет не включён. Обычный VoKino можно оставить запасным.
 

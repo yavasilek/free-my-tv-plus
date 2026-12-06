@@ -12,7 +12,8 @@ final class NetworkPolicy {
         "kinopoiskapiunofficial.tech", "api.myshows.ru", "api.myshows.me", "www.ivi.ru",
         "api.open-meteo.com", "geocoding-api.open-meteo.com", "api.frankfurter.app", "api.frankfurter.dev",
         "api.coingecko.com", "api.coinbase.com", "api.themoviedb.org", "api.tmdb.org", "api.watchmode.com",
-        "api.binance.com", "api.binance.us", "data-api.binance.vision"));
+        "api.binance.com", "api.binance.us", "data-api.binance.vision",
+        "api.trakt.tv", "api.tvmaze.com", "api.ratingposterdb.com"));
 
     static boolean localHost(String host) {
         if (host == null) return false;

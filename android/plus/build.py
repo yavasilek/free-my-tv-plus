@@ -137,7 +137,7 @@ def build(release=False, preview=False, output=None):
     dest = Path(output) if output else (ROOT / 'FreeMyTV-Plus-AndroidTV.apk' if release else out / 'FreeMyTV-Plus-debug.apk')
     run([tool('java'), '-jar', bt / 'lib/apksigner.jar', 'sign', '--ks', key, '--ks-pass', 'env:FMTV_PLUS_KEYSTORE_PASS', '--key-pass', 'env:FMTV_PLUS_KEYSTORE_PASS', '--out', dest, out / 'aligned.apk'], env=env)
     run([tool('java'), '-jar', bt / 'lib/apksigner.jar', 'verify', '--min-sdk-version', '26', dest])
-    print('Built Android TV Plus 1.6.0: ' + str(dest))
+    print('Built Android TV Plus 2.0.0: ' + str(dest))
     return dest
 
 

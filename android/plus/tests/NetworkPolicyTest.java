@@ -15,6 +15,10 @@ public final class NetworkPolicyTest {
         check(!NetworkPolicy.allows("http://169.254.169.254/latest/meta-data/"));
         check(!NetworkPolicy.allows("http://192.168.2.59:8123/api/services/lock/unlock"));
         check(!NetworkPolicy.allows("file:///data/data/io.freemytv.plus/shared_prefs/"));
+        check(NetworkPolicy.allows("https://api.trakt.tv/oauth/device/code"));
+        check(NetworkPolicy.allows("https://api.tvmaze.com/schedule"));
+        check(NetworkPolicy.allows("https://api.ratingposterdb.com/test-key/imdb/tt0133093.jpg"));
+        check(!NetworkPolicy.allows("https://api.trakt.tv.evil.test/oauth/device/code"));
         check(!NetworkPolicy.localHost("192.168.999.1"));
         check(!NetworkPolicy.localHost("127.0.0.1"));
         check(!NetworkPolicy.localHost("192.168.001.1"));

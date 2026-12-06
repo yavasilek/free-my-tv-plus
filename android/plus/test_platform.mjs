@@ -22,6 +22,8 @@ const box = {console, Promise, Headers, Response, URL, Uint8Array, TextEncoder, 
   FmtvAndroid:{call(action,text){const data=JSON.parse(text);calls.push({action,data});return JSON.stringify(action==='apps'?installed:action==='session'?session:action==='launch'?{ok:true}:{});},request(id,url,options){requests.push({id,url,options:JSON.parse(options)});}},
   VoKinoBridge:{refresh:()=>refreshes++},VoKinoProgress:{cancel(){}},Data:{settingsChanged(){}},Date};
 box.window=box;vm.createContext(box);vm.runInContext(read('platform.js'),box);
+assert.equal(box.TV.tvPlus(),'','Samsung TV Plus is not an Android input');
+let hub=true;box.TV.smartHub(ok=>hub=ok);assert.equal(hub,false,'Samsung Smart Hub has a safe Android fallback');
 assert.deepEqual(Array.from(box.FMTVPlatform.defaultShelf()),['io.freemytv.plus.vokino','com.teamsmart.videomanager.tv','ru.kinopoisk.tv','ru.ivi.client']);
 assert.equal(box.FMTVPlatform.catalogApp('kinopoisk',['ru.kinopoisk.tv']),'ru.kinopoisk.tv');
 assert.equal(box.FMTVPlatform.catalogApp('kinopoisk',[]),'');

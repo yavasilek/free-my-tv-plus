@@ -20,7 +20,8 @@ class AndroidPlusTests(unittest.TestCase):
         self.assertNotIn('autostart.js', files)
         self.assertNotIn('vokino-session-broker.js', files)
         for name in ('vokino-progress.js', 'myshows.js', 'catalog-home.js', 'combined-search.js',
-                     'dock-style.js', 'favorites.js', 'home-climate.js', 'kinopoisk-search.js', 'ivi-search.js'):
+                     'dock-style.js', 'favorites.js', 'home-climate.js', 'kinopoisk-search.js', 'ivi-search.js',
+                     'sha256.js', 'trakt.js'):
             self.assertIn(name, files)
         self.assertNotIn(b'192.168.2.', files['config.js'])
         self.assertNotIn(b'YOUR_OWN_TOKEN', files['config.js'])
@@ -34,7 +35,7 @@ class AndroidPlusTests(unittest.TestCase):
         ns = '{http://schemas.android.com/apk/res/android}'
         root = ET.parse(HERE / 'AndroidManifest.xml').getroot()
         self.assertEqual(root.get('package'), 'io.freemytv.plus')
-        self.assertEqual(root.get(ns + 'versionCode'), '1060001')
+        self.assertEqual(root.get(ns + 'versionCode'), '2000001')
         permissions = {node.get(ns + 'name') for node in root.findall('uses-permission')}
         self.assertEqual(permissions, {'android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE'})
         app = root.find('application')

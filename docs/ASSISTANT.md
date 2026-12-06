@@ -29,7 +29,7 @@ Home Assistant и MyShows: [не нужны / подключить свой се
 ## Порядок работы
 
 1. Определите модель, ОС, текущую версию и наличие прежнего сертификата. IP ТВ и компьютера нужны для сетевой установки Samsung, но не обязательны для установки Android APK файловым менеджером.
-2. Выберите [Android v1.6.0-plus.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v1.6.0-plus.1) или [Samsung v1.5.1-plus.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v1.5.1-plus.1). **Latest** сейчас относится к Samsung. Не подменяйте Plus оригинальным приложением.
+2. Выберите [общий предварительный выпуск Android/Samsung v2.0.0-plus.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.0-plus.1). Прежний стабильный Samsung 1.5.1 остаётся **Latest**. [Матрица обновления основы](UPSTREAM.md) указывает, какие функции оригинала доступны в Plus. Не подменяйте Plus оригинальным приложением.
 3. Установите по INSTALL.md. Владелец разрешает источник Android или включает Developer Mode Samsung и входит в Samsung для сертификата. На Samsung оба WGT подписываются одним author certificate.
 4. Подключите свой VoKino+ и проверьте историю после возврата и обновление сессии после повторного входа. Токен не выводите и в URL не добавляйте.
 5. Настройте избранное, каталоги/вкладки, поиск, город и заставку. Home Assistant подключайте только по запросу.

@@ -2,11 +2,11 @@
 
 **Готовый APK с нашими каталогами, поиском, MyShows, VoKino+, доком и заставками.** Android TV 8.0 и новее, включая совместимые Xiaomi. Отдельный пакет `io.freemytv.plus` устанавливается рядом с обычным Free My TV и штатным главным экраном.
 
-[Скачать APK 1.6.0](https://github.com/yavasilek/free-my-tv-plus/releases/download/v1.6.0-plus.1/FreeMyTV-Plus-AndroidTV.apk) · [Релиз и контрольные суммы](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v1.6.0-plus.1) · [Все возможности проекта](../../README.md)
+[Скачать APK 2.0.0](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.0.0-plus.1/FreeMyTV-Plus-AndroidTV.apk) · [Релиз и контрольные суммы](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.0-plus.1) · [Все возможности проекта](../../README.md)
 
 [Пошаговая установка и диагностика](../../INSTALL.md) · [Передать помощнику](../../docs/ASSISTANT.md) · [Свой Home Assistant](../../docs/HOME_ASSISTANT.md)
 
-Это первый предварительный выпуск Android Plus. Основные сценарии проверены в эмуляторе Android TV 9. Проверка именно на физическом Xiaomi S-серии ещё требуется. Совместимость переходов в сторонние кинотеатры и воспроизведения зависит от установленных приложений, WebView, региона и подписки.
+Это предварительный выпуск Android Plus 2.0 на новой общей основе. [Границы переноса функций оригинала](../../docs/UPSTREAM.md). Основные сценарии проверены в эмуляторе Android TV 9. Проверка именно на физическом Xiaomi S-серии ещё требуется. Совместимость переходов в сторонние кинотеатры и воспроизведения зависит от установленных приложений, WebView, региона и подписки.
 
 ## Установка на Xiaomi
 

@@ -55,7 +55,6 @@ def apply(files):
         "var defs = [[own ? 'tv' : 'live_tv', own ? boxLabel() : tr('light|Live TV')], ['hdmi', tr('HDMI Inputs')], ['settings', tr('light|Settings')]];",
         "var defs = [[own ? 'tv' : 'live_tv', own ? boxLabel() : tr('light|Live TV')], ['hdmi', tr('HDMI Inputs')], ['settings', tr('light|Settings')], ['search', 'Поиск VoKino']];", 'search button')
     home = replace_once(home, 'for (var b = 0; b < 3; b++) {', 'for (var b = 0; b < 4; b++) {', 'four home buttons')
-    home = replace_once(home, 'startAt(r, 1596 + 88 * b)', 'startAt(r, 1508 + 88 * b)', 'home button spacing')
     home = replace_once(home, 'sym(defs[b][0], r);', "if (defs[b][0] === 'search') el('span', 'search-icon', r); else sym(defs[b][0], r);", 'search symbol')
     home = replace_once(home, 'Math.min(5, st.top + dx)', 'Math.min(6, st.top + dx)', 'search button remote focus')
     home = replace_once(home, 'else openSettings();\n        return;\n      case Z.CARDS:',
@@ -127,11 +126,11 @@ def apply(files):
     <tizen:service id="FreeMyTVio.Autostart" auto-restart="true" on-boot="true">
         <tizen:content src="autostart.js"/>
         <tizen:name>Free My TV Autostart</tizen:name>
-        <tizen:description>Open Free My TV when the TV is switched on</tizen:description>
+        <tizen:description>Return to Free My TV after a favorite app closes</tizen:description>
     </tizen:service>
 '''
     manifest = manifest.replace('<name>Free My TV</name>', '<name>Free My TV Plus</name>')
-    manifest = replace_once(manifest, 'version="1.5.0"', 'version="1.5.1"', 'Plus widget version')
+    manifest = replace_once(manifest, 'version="2.0.0"', 'version="2.0.0"', 'Plus widget version')
     manifest = manifest.replace('<tizen:profile name="tv-samsung"/>', '<tizen:privilege name="http://tizen.org/privilege/filesystem.read"/>\n    <tizen:privilege name="http://tizen.org/privilege/filesystem.write"/>\n    <tizen:profile name="tv-samsung"/>')
     manifest = manifest.replace('required_version="2.3"', 'required_version="6.0"')
     files.update({'index.html': index.encode(), 'data.js': data.encode(), 'home.js': home.encode(),
@@ -167,6 +166,10 @@ def apply(files):
 
 def configure_sections(home):
     """Tab indices and utility-button indices follow the user's enabled sections."""
+    home = replace_once(home,
+        'else if (dy < 0) { st.zone = Z.TOP; st.top = Data.hasKey() ? st.tab : 3; }',
+        'else if (dy < 0) { st.zone = Z.TOP; st.top = Data.hasKey() ? st.tab : TAB_KIND.length; }',
+        'card navigation uses dynamic Plus tabs')
     replacements = [
         ("var TAB_KIND = [null, 'vokino-history', 'vokino-favorites'];", "var TAB_KIND = VoKinoSections.tabs().map(function (t) { return t.key; });"),
         ("var names = [tr('Explore'), 'История', 'Избранное'];", "var names = VoKinoSections.tabs().map(function (t) { return t.name; });"),
@@ -218,10 +221,12 @@ def configure_top_controls(home):
     Array.prototype.splice.apply(rows, [6, 0].concat(CombinedSearch.settings(), searchRows));
     var names = ['Bitcoin',""", 'adjacent catalogue search settings')
     home = replace_once(home, 'var TAB_KIND = VoKinoSections.tabs()', 'var lastUtility = 2;\n  var TAB_KIND = VoKinoSections.tabs()', 'remember the upper utility row')
-    home = replace_once(home, 'startAt(r, 1508 + 88 * b)', '''var visible = TopControls.slots(), position = visible.indexOf(b);
+    home = replace_once(home, 'for (var b = 0; b < list.length; b++) startAt(list[b], 1596 + 88 * b - room);', '''for (var b = 0; b < list.length; b++) {
+      var r = list[b], visible = TopControls.slots(), position = visible.indexOf(b);
       r.style.display = position < 0 ? 'none' : '';
       r.setAttribute('data-top-action', ['liveTV', 'inputs', 'settings', 'search', 'kinopoisk', 'ivi', 'combined'][b]);
-      startAt(r, 1772 - 88 * (visible.length - 1 - position))''', 'pack visible upper icons at the right edge')
+      startAt(r, 1772 - 88 * (visible.length - 1 - position) - room);
+    }''', 'pack visible upper icons beside the optional clock')
     home = replace_once(home, '    revealShelf();', '''    revealShelf();
     if (st.zone === Z.TOP && st.top >= TAB_KIND.length && TopControls.slots().indexOf(st.top - TAB_KIND.length) >= 0) lastUtility = st.top - TAB_KIND.length;''', 'remember focused upper action')
     home = replace_once(home, 'Math.max(Data.hasKey() ? 0 : TAB_KIND.length, Math.min(TAB_KIND.length + 3, st.top + dx))',

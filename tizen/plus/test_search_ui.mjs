@@ -639,6 +639,19 @@ try{
   const hiddenInputs=await full.eval(()=>Prefs.inputsHidden());
   assert.equal(hiddenInputs.length,1,'OK hides the selected input');
   await full.keyboard.press('Escape');
+  await full.keyboard.press('Escape');
+  await full.eval(()=>{Prefs.set('cornerClock',true);FreeMyTV.refreshTopControls();});
+  const corner=await full.eval(()=>{
+    const c=document.getElementById('smallclock').getBoundingClientRect();
+    return {visible:document.body.classList.contains('small-clock'),clock:{left:c.left,width:c.width},buttons:Array.from(document.querySelectorAll('#buttons button')).filter(b=>getComputedStyle(b).display!=='none').map(b=>b.getBoundingClientRect().right)};
+  });
+  assert.equal(corner.visible,true,'Small clock works alongside Plus service rows');
+  assert.ok(corner.clock.width>0&&corner.buttons.every(right=>right<=corner.clock.left),'Search/settings buttons leave room for the clock');
+  await full.eval(()=>{Prefs.set('theme','schedule');Prefs.set('darkFrom',19*60);Prefs.set('darkUntil',6*60);});
+  assert.equal(await full.eval(()=>Data.isNight(new Date(2026,11,6,23,0).getTime())),true);
+  assert.equal(await full.eval(()=>Data.isNight(new Date(2026,11,6,12,0).getTime())),false);
+  await full.eval(()=>{Prefs.set('theme','auto');Prefs.set('blur',2);});
+  assert.equal(await full.eval(()=>Prefs.blur()),2,'Upstream blur setting remains available');
   const climateUrl='http://homeassistant.local:8123/api/webhook/'+'test_climate_'.repeat(4);
   await full.route(climateUrl,route=>route.fulfill({json:{version:1,weather:{temperature:7,condition:'cloudy'},rooms:[{name:'Кабинет',temperature:22.5,humidity:45}]}}));
   await full.eval(url=>localStorage.setItem('fmtv.home.climate.v1',url),climateUrl);

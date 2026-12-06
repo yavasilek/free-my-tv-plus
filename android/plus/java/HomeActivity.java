@@ -116,7 +116,7 @@ public final class HomeActivity extends Activity {
                 if (action.equals("inputs")) return apps.inputs().toString();
                 if (action.equals("session")) return sessions.read();
                 if (action.equals("about")) {
-                    JSONObject about = new JSONObject().put("model", Build.MANUFACTURER + " " + Build.MODEL).put("system", "Android TV " + Build.VERSION.RELEASE).put("version", "1.6.0").put("zone", TimeZone.getDefault().getID());
+                    JSONObject about = new JSONObject().put("model", Build.MANUFACTURER + " " + Build.MODEL).put("system", "Android TV " + Build.VERSION.RELEASE).put("version", "2.0.0").put("zone", TimeZone.getDefault().getID());
                     android.content.pm.PackageInfo engine = WebView.getCurrentWebViewPackage(); if (engine != null) about.put("webview", engine.versionName);
                     return about.toString();
                 }

@@ -17,3 +17,5 @@
 - IF handing installation or development to Codex or another assistant, finding the code map or complete checks -> read [[docs/ASSISTANT.md]]
 - IF connecting a new owner's Home Assistant, sensors, MyShows helper, separate catalog and relay keys or auto-mark diagnostics -> read [[docs/HOME_ASSISTANT.md]]
 - IF deciding which assistant instructions apply to Plus instead of the original launcher -> read [[AGENTS.md]]
+- IF merging upstream Free My TV 2.0, distinguishing native original Android features from Plus or updating the base again -> read [[docs/UPSTREAM.md]]
+- IF publishing or installing the combined Android and Samsung Plus 2.0 preview -> read [[docs/releases/v2.0.0-plus.1.md]]

@@ -8,15 +8,15 @@
 
 | Телевизор | Что скачать | Статус |
 | --- | --- | --- |
-| Xiaomi и другие **Android TV / Google TV 8.0+** | [FreeMyTV-Plus-AndroidTV.apk](https://github.com/yavasilek/free-my-tv-plus/releases/download/v1.6.0-plus.1/FreeMyTV-Plus-AndroidTV.apk) | 1.6.0, предварительный выпуск, VoKino+ внутри |
-| **Samsung Tizen 6+** | Два WGT из [v1.5.1-plus.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v1.5.1-plus.1) | Стабильная Samsung-сборка; нужна своя подпись |
+| Xiaomi и другие **Android TV / Google TV 8.0+** | [FreeMyTV-Plus-AndroidTV.apk](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.0.0-plus.1/FreeMyTV-Plus-AndroidTV.apk) | 2.0.0, предварительный выпуск, VoKino+ внутри |
+| **Samsung Tizen 6+** | Два WGT из [v2.0.0-plus.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.0-plus.1) | Предварительная 2.0; нужна своя подпись |
 | LG webOS | [Документация оригинала](README.upstream.md) | Оригинал сохранён; **дополнений Plus для LG нет** |
 
 Найдите модель и ОС в меню «Об устройстве»: диагональ не определяет платформу. Телефоны, Fire TV и Xiaomi с другой ОС не являются подтверждёнными устройствами Android Plus. APK проверен в эмуляторе Android TV 9; физический Xiaomi S-серии ещё требует проверки.
 
 ## Android TV / Google TV: готовый APK
 
-1. Скачайте **FreeMyTV-Plus-AndroidTV.apk** выше. GitHub **Latest** сейчас ведёт к Samsung-релизу; Android находится в отдельном предварительном релизе.
+1. Скачайте **FreeMyTV-Plus-AndroidTV.apk** выше. GitHub **Latest** пока ведёт к прежнему стабильному Samsung 1.5.1; новые Android и Samsung 2.0 находятся в общем предварительном релизе.
 2. Перенесите APK флешкой или приложением передачи файлов. Откройте файловым менеджером на ТВ и разрешите **ему** установку из этого источника, если Android спросит.
 3. Установите и откройте **Free My TV Plus**. Появится также ярлык **VoKino+**, входящий в тот же APK.
 4. Войдите в свой аккаунт в **VoKino+**, закройте его долгим Back и проверьте личную историю оболочки. Вход в другое приложение VoKino сессию Plus не обновляет.
@@ -31,13 +31,7 @@ Samsung-сертификат, root, ADB, отключение штатного l
 
 Ставьте новый APK **поверх**, сохраняя приложение и его данные. Для обновления нужна та же подпись; собственная debug-сборка не заменит релизный APK без удаления данных.
 
-В релизе есть `SHA256SUMS`. SHA-256 именно APK **1.6.0**:
-
-```text
-10265cd20356f6810f378eee3b2cd6672d8fad187b03ea287537c3cd0d12c2e7
-```
-
-Сравните с `Get-FileHash .\FreeMyTV-Plus-AndroidTV.apk -Algorithm SHA256` в Windows, `sha256sum FreeMyTV-Plus-AndroidTV.apk` в Linux или `shasum -a 256 FreeMyTV-Plus-AndroidTV.apk` в macOS. Для другой версии берите её собственный SHA256SUMS.
+В релизе есть `SHA256SUMS`. Сравните указанный там SHA-256 APK с `Get-FileHash .\FreeMyTV-Plus-AndroidTV.apk -Algorithm SHA256` в Windows, `sha256sum FreeMyTV-Plus-AndroidTV.apk` в Linux или `shasum -a 256 FreeMyTV-Plus-AndroidTV.apk` в macOS. Используйте суммы именно скачанной версии.
 
 ## Samsung Tizen: подпись и установка
 

@@ -106,6 +106,7 @@
     settings: function (done) { var ok = call('settings').ok === true; if (done) done(ok); },
     about: function (done) { done(call('about')); },
     noteChannel: function () {}, takesTitle: function () { return false; },
+    tvPlus: function () { return ''; }, smartHub: function (done) { if (done) done(false); },
     holdScreenSaver: function () {}, returnHome: function () {},
     back: function () { call('back'); },
     zone: function () { return call('about').zone || ''; },
