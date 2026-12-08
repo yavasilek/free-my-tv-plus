@@ -80,8 +80,8 @@ def prepare(files):
         anchor = "body = body.replace('</body>', `<script src=\"https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.js?ver=${Date.now()}\"></script></body>`);"
         code = replace_once(code, anchor, "body = body.replace('</body>', " + json.dumps(preferences) + " + `<script src=\"https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.js?ver=${Date.now()}\"></script></body>`);", name + ': cobalt preferences')
         files[name] = code.encode()
-    for name in ('icon.png', 'icon_16b9.png'):
-        files[name] = (ROOT / 'tizentube-icons' / name).read_bytes()
+    files['icon.png'] = (ROOT / 'tizentube-icons' / 'starter.png').read_bytes()
+    files['icon_16b9.png'] = (ROOT / 'tizentube-icons' / 'starter_16b9.png').read_bytes()
     files['SOURCE-NOTICE.txt'] = (
         'Includes TizenTube Cobalt 2.1.1 by reisxd, GPL-3.0.\n'
         'Original source: https://github.com/reisxd/TizenTube/tree/v2.1.1\n'

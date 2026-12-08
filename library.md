@@ -3,7 +3,7 @@
 - IF diagnosing stale personal VoKino feeds, expired sessions, card or dock playback baselines and delayed MyShows episode updates -> read [[tizen/plus/README.md]]
 - IF VoKino shows an authenticated profile but unauthorized sources after a card launch -> read [[tizen/plus/README.md]]
 - IF reconciling all pages of VoKino series history with existing MyShows marks, resumable batches or the history-sync setting -> read [[tizen/plus/README.md]]
-- IF fixing power-on takeover, delayed return cancellation or TizenTube+ cold-start readiness -> read [[tizen/plus/README.md]]
+- IF fixing power-on takeover, delayed return cancellation, TizenTube+ cold-start readiness or identifying the Samsung Smart Hub tiles -> read [[tizen/plus/README.md]]
 - IF working on the original cross-platform Free My TV builds -> read [[CLAUDE.md]]
 - IF reading the Russian project overview and quick build instructions -> read [[README.md]]
 - IF publishing or reading the first public Plus release, its full feature list, installation assets and known limitations -> read [[docs/releases/v1.5.0-plus.1.md]]
