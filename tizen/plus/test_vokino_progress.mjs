@@ -33,6 +33,18 @@ assert.equal(Object.keys(changed({rows:{Filmix:{}}},after,1000)).length,0,'Missi
 assert.equal(Object.keys(parse({channels:[{title:'Unknown',submenu:[{title:'Unknown',details:{air_date:'28.04.2026'}}]}]})).length,0,'No positional guesses');
 assert.equal(Object.keys(parse({channels:[{title:'Сезон 2',submenu:[{title:'Серия 1',details:{air_date:'28.04.2026'},timeline:{season:1,episode:1,current:0,time:1000}}]}]})).length,0,'Conflicting numbering is rejected');
 assert.equal(Object.keys(parse({channels:[{title:'Сезон 1',submenu:[{title:'Серия 1',details:{air_date:'31.02.2026'}}]}]})).length,0,'Impossible dates are rejected');
+const completion=boot();
+const episode=(n,current,date='10.11.2023')=>({title:'Серия '+n,details:{air_date:date},
+  ...(current===null?{}:{timeline:{season:1,episode:n,current,time:1000}})});
+let inventory=[episode(1,970),episode(2,900),episode(3,null,'01.01.2099')];
+completion.box.fetch=async url=>({ok:true,json:async()=>url.includes('/view/')?
+  {details:{id,type:'serial'},lastWatch:{1:2},online:{Filmix:{playlist_url:'/v2/online/fixture'}}}:
+  {channels:[{title:'Сезон 1',submenu:inventory}]}});
+assert.equal(await completion.box.VoKinoProgress.completedSeries(account,id),true,'All released episodes are watched, even with a future episode in the list');
+inventory[1]=episode(2,null);
+assert.equal(await completion.box.VoKinoProgress.completedSeries(account,id),false,'Last watch cannot hide an unplayed episode');
+inventory[1]=episode(2,900,'31.02.2023');
+assert.equal(await completion.box.VoKinoProgress.completedSeries(account,id),null,'Malformed inventory does not prove completion');
 for(const target of [id,null]){
  const run=boot();let launches=0;run.box.VoKinoProgress.prepare(account,target,()=>launches++);await run.settle();assert.equal(launches,1);
  const baseline=JSON.parse(run.store.get(sessionKey));assert.equal(baseline.before.kind,target?'episode':'bundle');

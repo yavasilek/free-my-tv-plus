@@ -8,6 +8,7 @@
   var APP_BASE = 'http://api.vokino.pro/v2';
   var ALLOWED = ['https://api.vokino.pro/v2', 'https://api.vokino.co/v2', 'https://api.vokino.org/v2', 'https://api.vokino.tv/v2'];
   var CACHE = 'fmtv.vokino.feed.v5', ACCOUNT = 'fmtv.vokino.account';
+  var COMPLETION = 'fmtv.vokino.series-completion.v1', completion = null, checking = false, checkQueue = [];
   var SEARCH = 'fmtv.vokino.search.v1', searchSeq = 0, searchAbort = null;
   var prefix = 'bridge-vokino:', appId = 'UMHvZ0dWqo.AnalogWatch';
   var platform = window.FMTVPlatform;
@@ -30,6 +31,45 @@
     return a && ALLOWED.indexOf(a.base) >= 0 && typeof a.token === 'string' && a.token.length > 8 && a.key ? a : null;
   }
   function owner() { var a = account(); return a ? a.key : 'public'; }
+  function completed() {
+    var key = owner();
+    if (!completion) completion = stored(COMPLETION);
+    if (!completion || completion.owner !== key || !completion.rows) completion = {owner: key, rows: {}};
+    return completion.rows;
+  }
+  function queueCompletion(cards) {
+    if (!account() || document.hidden || !window.VoKinoProgress || !VoKinoProgress.completedSeries) return;
+    var rows = completed(), now = Date.now(), seen = {};
+    checkQueue = cards.filter(function (card) {
+      if (card.kind !== 'tv' || seen[card.id]) return false;
+      seen[card.id] = true;
+      var check = rows[card.id];
+      var interval = check && (check.retry ? 60000 : check.finished === false ? 120000 : 1800000);
+      return !check || now < check.at || now - check.at >= interval;
+    }).map(function (card) { return card.id; });
+    if (!checking && checkQueue.length) {
+      checking = true;
+      setTimeout(checkNextSeries, 300);
+    }
+  }
+  function checkNextSeries() {
+    var a = account(), id = checkQueue.shift();
+    if (!a || !id || document.hidden) { checking = false; return; }
+    VoKinoProgress.completedSeries(a, id.slice(7)).then(function (finished) {
+      var current = account();
+      if (!current || current.key !== a.key || current.token !== a.token) return;
+      var rows = completed(), old = rows[id];
+      // A failed read neither hides a new card nor erases previously verified progress.
+      rows[id] = {at: Date.now(), finished: finished === null && old ? old.finished : finished, retry: finished === null};
+      var keys = Object.keys(rows);
+      if (keys.length > 128) {
+        keys.sort(function (x, y) { return rows[x].at - rows[y].at; });
+        delete rows[keys[0]];
+      }
+      try { localStorage.setItem(COMPLETION, JSON.stringify(completion)); } catch (e) {}
+      if (!!(old && old.finished === true) !== (rows[id].finished === true)) Data.settingsChanged();
+    }).then(function () { setTimeout(checkNextSeries, 1600); });
+  }
   function valid(p) {
     return p && /^vokino:[a-f0-9]{24}$/.test(p.id) && (p.kind === 'movie' || p.kind === 'tv') &&
       typeof p.title === 'string' && p.app === prefix + p.id.slice(7) &&
@@ -68,7 +108,7 @@
   }
   Data.hasKey = function () { return true; };
   function count() { return Math.max(1, Math.min(16, Prefs.cards())); }
-  function collection(kind) {
+  function collection(kind, includeCompleted) {
     if (bridge.accountKey && bridge.accountKey !== owner()) return [];
     var choices = VoKinoSections.all();
     function section(id) {
@@ -87,7 +127,10 @@
     });
     function add(p) { if (p && !seen[p.id]) { seen[p.id] = true; mixed.push(p); } }
     for (var i = 0; i < longest; i++) groups.forEach(function (list) { add(list[i]); });
-    return mixed.filter(function (p) { return !kind || p.kind === kind; });
+    var checked = !includeCompleted && account() ? completed() : {};
+    return mixed.filter(function (p) {
+      return (!kind || p.kind === kind) && (!checked[p.id] || checked[p.id].finished !== true);
+    });
   }
   bridge.resetPage = function (kind) { bridge.offsets[kind || 'overview'] = 0; };
   bridge.turnPage = function (kind, direction) {
@@ -99,7 +142,11 @@
   Data.picks = function (kind) {
     var rows = collection(kind), key = kind || 'overview', offset = bridge.offsets[key] || 0;
     if (offset >= rows.length) offset = bridge.offsets[key] = 0;
-    return rows.slice(offset, offset + count()).map(function (p, i) {
+    var page = rows.slice(offset, offset + count());
+    if (!kind || kind.indexOf('vokino-') !== 0) {
+      queueCompletion(page.concat(collection(kind, true).slice(offset, offset + count())));
+    }
+    return page.map(function (p, i) {
       if (!kind || kind.indexOf('vokino-') !== 0) return p;
       var copy = {}; Object.keys(p).forEach(function (k) { copy[k] = p[k]; });
       copy.meta += ' · ' + (offset + i + 1) + ' / ' + rows.length;

@@ -260,6 +260,22 @@ assert.equal(recentFirst.box.Data.picks(null)[0].id,'vokino:'+id1,'Overview keep
 assert.equal(recentFirst.box.Data.picks('vokino-history')[0].id,'vokino:'+id1);
 assert.equal(recentFirst.box.Data.picks('vokino-continue')[0].id,'vokino:'+id2,'Continue retains unfinished titles independently');
 console.log('Passed: Overview preserves actual VoKino history order while Continue remains independent.');
+
+const seriesOverview=boot({'fmtv.vokino.account': JSON.stringify(account)},false,16);
+const seriesChecked=[];
+seriesOverview.box.VoKinoProgress={completedSeries: async (a,id)=>{seriesChecked.push(id);return id===id1;}};
+const seriesCard=(id,section)=>seriesOverview.box.VoKinoBridge.fromSource(row(id,{type:'serial'}),section);
+seriesOverview.box.VoKinoBridge.accept([seriesCard(id1,'history'),seriesCard(id1,'favorites'),seriesCard(id2,'history')],Date.now()/1000,account.key);
+assert.equal(seriesOverview.box.Data.picks(null).length,2,'Draw the Overview while checking on the background');
+seriesOverview.timers.find(t=>t.delay===300).fn();await flush();
+assert.deepEqual(Array.from(seriesOverview.box.Data.picks(null),p=>p.id),['vokino:'+id2],'A completed series is removed from every Overview source, with the next card promoted');
+assert.ok(seriesOverview.box.Data.picks('vokino-history').some(p=>p.id==='vokino:'+id1),'History retains watched series');
+assert.ok(seriesOverview.box.Data.picks('vokino-favorites').some(p=>p.id==='vokino:'+id1),'Favorites retains watched series');
+seriesOverview.timers.find(t=>t.delay===1600&&t.fn.name==='checkNextSeries').fn();await flush();
+assert.deepEqual(seriesChecked,[id1,id2],'Duplicates from different sections share a single check');
+seriesOverview.store.set('fmtv.vokino.account',JSON.stringify({...account,key:'another-account'}));
+seriesOverview.box.VoKinoBridge.accept([seriesCard(id1,'history')],Date.now()/1000,'another-account');
+assert.equal(seriesOverview.box.Data.picks(null).length,1,'Completed series are private to the current VoKino account');
 const plus=boot({},false,16,true,false,true);
 assert.ok(plus.prefs.shelf.includes('FMTVVoKi01.VoKino'),'Installed companion replaces the dock target');
 assert.ok(!plus.prefs.shelf.includes('UMHvZ0dWqo.AnalogWatch'));

@@ -81,6 +81,43 @@
     };
   }
 
+  // History's watched flag means that playback was started, even for a series.
+  // Use the ordinary episode inventory and the user's actual saved positions.
+  function playlistFinished(playlist, today) {
+    var seasons = playlist.channels;
+    if (!Array.isArray(seasons) || !seasons.length || seasons.some(function (season) {
+      return !Array.isArray(season.submenu) || !season.submenu.length;
+    })) return null;
+    var count = seasons.reduce(function (sum, season) { return sum + season.submenu.length; }, 0);
+    var rows = episodeProgress(playlist), keys = Object.keys(rows);
+    if (keys.length !== count || keys.some(function (key) { return !rows[key]; })) return null;
+    var released = keys.filter(function (key) { return key.slice(-10) <= today; });
+    return released.length > 0 && released.every(function (key) {
+      var episode = rows[key];
+      return episode.duration > 0 && episode.current / episode.duration >= 0.9;
+    });
+  }
+
+  function completedSeries(account, id) {
+    if (!/^[a-f0-9]{24}$/.test(id)) return Promise.resolve(null);
+    var read = reader(account, 8000);
+    return read('/v2/view/' + id).then(function (title) {
+      if (!title.details || title.details.id !== id || seriesTypes.indexOf(title.details.type) < 0) return null;
+      if (!title.lastWatch || !Object.keys(title.lastWatch).length) return false;
+      var sources = title.online || {}, names = Object.keys(sources).slice(0, 3);
+      function check(index) {
+        if (document.hidden || index >= names.length) return null;
+        var source = sources[names[index]], path = typeof source === 'string' ? source : source && source.playlist_url;
+        if (!path) return check(index + 1);
+        return Promise.resolve().then(function () { return read(path); }).then(function (playlist) {
+          var result = playlistFinished(playlist, new Date().toISOString().slice(0, 10));
+          return result === null ? check(index + 1) : result;
+        }, function () { return check(index + 1); });
+      }
+      return check(0);
+    }).catch(function () { return null; });
+  }
+
   function movieHistory(request, titleId, pages) {
     var rows = Object.create(null), complete = false, series = [];
     function read(path, remaining) {
@@ -454,6 +491,6 @@
       syncHistory(account, true);
     }
   }
-  window.VoKinoProgress = {prepare: prepare, resume: resume, cancel: cancel, syncHistory: syncHistory, historyStatus: historyStatus,
+  window.VoKinoProgress = {prepare: prepare, resume: resume, cancel: cancel, completedSeries: completedSeries, syncHistory: syncHistory, historyStatus: historyStatus,
     historyEnabled: historyEnabled, setHistoryEnabled: setHistoryEnabled};
 })();
