@@ -1,4 +1,4 @@
-"""Opt-in Tizen 6+ overlay. Fail closed if upstream integration points change."""
+"""Opt-in Tizen 4+ overlay. Fail closed if upstream integration points change."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -20,7 +20,7 @@ def apply(files):
     index = replace_once(files['index.html'].decode('utf-8'), '<script src="home.js"></script>',
                          '<script src="vokino-adapter.js"></script>\n<script src="vokino-search.js"></script>\n<script src="home.js"></script>\n<script src="favorites.js"></script>', 'home entry point')
     index = replace_once(index, '<html lang="en">', '<html lang="en" class="lite">', 'lightweight TV rendering')
-    index = replace_once(index, '<script src="vokino-adapter.js"></script>', '<script src="vokino-sections.js"></script>\n<script src="vokino-adapter.js"></script>', 'section preferences before data adapter')
+    index = replace_once(index, '<script src="vokino-adapter.js"></script>', '<script src="legacy-fetch-abort.js"></script>\n<script src="vokino-sections.js"></script>\n<script src="vokino-adapter.js"></script>', 'compatibility and section preferences before data adapter')
     index = replace_once(index, '<script src="vokino-adapter.js"></script>', '<script src="vokino-progress.js"></script>\n<script src="vokino-adapter.js"></script>', 'optional episode progress receiver')
     index = replace_once(index, '<script src="vokino-progress.js"></script>', '<script src="vokino-session-protocol.js"></script>\n<script src="vokino-session.js"></script>\n<script src="vokino-progress.js"></script>', 'trusted TV-local session receiver')
     index = replace_once(index, '<script src="home.js"></script>', '<script src="dock-style.js"></script>\n<script src="top-controls.js"></script>\n<script src="kinopoisk-availability.js"></script>\n<script src="kinopoisk-search.js"></script>\n<script src="ivi-search.js"></script>\n<script src="combined-search.js"></script>\n<script src="home.js"></script>', 'appearance and utility controls entry point')
@@ -130,11 +130,12 @@ def apply(files):
     </tizen:service>
 '''
     manifest = manifest.replace('<name>Free My TV</name>', '<name>Free My TV Plus</name>')
-    manifest = replace_once(manifest, 'version="2.0.0"', 'version="2.0.0"', 'Plus widget version')
+    manifest = replace_once(manifest, 'version="2.0.0"', 'version="2.0.1"', 'Plus widget version')
     manifest = manifest.replace('<tizen:profile name="tv-samsung"/>', '<tizen:privilege name="http://tizen.org/privilege/filesystem.read"/>\n    <tizen:privilege name="http://tizen.org/privilege/filesystem.write"/>\n    <tizen:profile name="tv-samsung"/>')
-    manifest = manifest.replace('required_version="2.3"', 'required_version="6.0"')
+    manifest = replace_once(manifest, 'required_version="2.3"', 'required_version="4.0"', 'Plus Tizen minimum')
     files.update({'index.html': index.encode(), 'data.js': data.encode(), 'home.js': home.encode(),
                   'config.xml': manifest.replace('</widget>', service + '</widget>').encode(),
+                  'legacy-fetch-abort.js': (ROOT / 'legacy-fetch-abort.js').read_bytes(),
                   'vokino-adapter.js': (ROOT / 'compact-adapter.js').read_bytes(),
                   'vokino-search.js': (ROOT / 'vokino-search.js').read_bytes(),
                   'vokino-search.css': (ROOT / 'vokino-search.css').read_bytes(),

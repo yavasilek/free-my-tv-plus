@@ -17,6 +17,9 @@ const Browser={async launch(){
   const create=browser.newPage.bind(browser);
   browser.newPage=async({width,height})=>{
     const page=await create({viewport:{width,height}}),session=await page.context().newCDPSession(page);
+    if (process.env.FMTV_LEGACY_WEB_ENGINE === '1') {
+      await page.addInitScript(() => { delete window.AbortController; });
+    }
     page.eval=page.evaluate.bind(page);page.send=session.send.bind(session);page.setViewport=page.setViewportSize.bind(page);
     page.consoleErrors=[];page.on('pageerror',error=>page.consoleErrors.push(error.message));
     await page.route('https://**',route=>route.abort());

@@ -2,7 +2,7 @@
 
 **Главный экран для Android TV / Google TV и Samsung Tizen: кино, YouTube, MyShows и умный дом с управлением обычным пультом.**
 
-Публичный форк [Free My TV](https://github.com/simbasjungles/free-my-tv) с русским интерфейсом дополнений. Основа — **Free My TV 2.0.0**. Наши дополнения Plus доступны на **Android TV 8+** и **Samsung Tizen 6+**. Android Plus имеет отдельный пакет `io.freemytv.plus`; исходные сборки оригинала сохранены.
+Публичный форк [Free My TV](https://github.com/simbasjungles/free-my-tv) с русским интерфейсом дополнений. Основа — **Free My TV 2.0.0**. Plus доступен на **Android TV 8+** и рассчитан на **Samsung Tizen 4+**. Android Plus имеет отдельный пакет `io.freemytv.plus`; исходные сборки оригинала сохранены.
 
 [Скачать APK для Android TV / Xiaomi](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.1.0-plus.1/FreeMyTV-Plus-AndroidTV.apk) · [Установка Android](android/plus/README.md) · [Стабильный релиз Samsung](https://github.com/yavasilek/free-my-tv-plus/releases/latest) · [Настройка Samsung](tizen/plus/README.md)
 
@@ -13,7 +13,7 @@
 | Платформа | Наши дополнения | Установка |
 | --- | --- | --- |
 | Android TV / Google TV 8+ | Plus 2.1.0, предварительный выпуск; проверялся в эмуляторе Android TV 9 | Готовый подписанный APK; встроенный VoKino+ |
-| Samsung Tizen 6+ | Plus 2.0.0, предварительный; прежняя стабильная 1.5.1 проверялась на AU7170 | Два `.wgt`, подписанных вашим Samsung Partner certificate |
+| Samsung Tizen 4+ | Plus 2.0.1, предварительный выпуск | Два `.wgt`, подписанных вашим Samsung Partner certificate |
 | LG webOS | Сохранена исходная версия оригинала; дополнения Plus пока не перенесены | Сборка `.ipk` из исходников |
 
 Физический Xiaomi S-серии пока не проверен. Выпуск 2.0 отмечен как предварительный, чтобы его можно было установить и проверить на конкретном телевизоре.
@@ -127,16 +127,17 @@
 
 **Android TV / Xiaomi:** скачайте [готовый APK 2.1.0](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.1.0-plus.1/FreeMyTV-Plus-AndroidTV.apk), перенесите на телевизор и откройте файловым менеджером. VoKino+ уже внутри. Никаких личных аккаунтов и домашних адресов владельца репозитория в сборке нет. [Инструкция](android/plus/README.md) объясняет настройку каталогов, вход, Home Assistant и системную заставку. [Android-релиз и SHA-256](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.1.0-plus.1).
 
-**Samsung:** в [предварительном релизе 2.0](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.0-plus.1) опубликованы пакеты ниже. [Прежний стабильный Samsung 1.5.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v1.5.1-plus.1) остаётся доступен.
+**Samsung:** оба виджета и их контрольные суммы доступны в [предварительном релизе 2.0.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.1-plus.1). [Прежний стабильный Samsung 1.5.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v1.5.1-plus.1) остаётся доступен.
 
 - `FreeMyTV-Plus-tizen.wgt` — общая сборка Samsung **без подписи и личных настроек**;
 - `VoKino-Plus-tizen.wgt` — отдельный VoKino+ для автоматического подключения аккаунта к оболочке;
-- `FreeMyTV-Plus-HomeAssistant.zip` — исходники помощника MyShows, интеграция датчиков и пакеты YAML;
 - `SHA256SUMS` — контрольные суммы архивов.
+
+[Интеграция Home Assistant и помощник MyShows](docs/HOME_ASSISTANT.md) устанавливаются отдельно.
 
 Перед установкой `.wgt` подпишите пакет собственным **Samsung Partner certificate** с разрешением для вашего ТВ. Для обновления установленного Free My TV требуется прежний авторский сертификат. Идентификатор приложения — `FreeMyTVio.FreeMyTV`: Plus обновляет то же приложение, а не создаёт параллельную копию. Удаление приложения может потерять его настройки.
 
-Сборка Samsung — **v2.0.0-plus.1** на базе Free My TV **2.0.0**; версия виджета Plus — **2.0.0**, VoKino+ — **1.0.0**. [Матрица переноса 2.0](docs/UPSTREAM.md) отделяет общие новшества Plus от нативных экранов оригинального Android-приложения.
+В выпуске Samsung **v2.0.1-plus.1** версия оболочки — **2.0.1**, VoKino+ — **1.0.1**. «Обзор» скрывает досмотренные сериалы, а VoKino+ показывает длительность каждой серии по данным источника. [Совместимость и ограничения](docs/releases/v2.0.1-plus.1.md).
 
 Для автоматического подключения установите оба `.wgt`, подписанных **одним авторским сертификатом**, и входите в аккаунт через **VoKino+**. Сессия передаётся через доверенные порты Tizen и сохраняется только в приватных хранилищах этого телевизора. Компьютер и Home Assistant для её обновления не нужны. Пароль оболочка не получает. Интерфейс VoKino загружается с серверов самого сервиса; его код в пакет не включён. Обычный VoKino можно оставить запасным.
 

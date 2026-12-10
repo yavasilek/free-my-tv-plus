@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://github.com/yavasilek/free-my-tv-plus/vokino" version="1.0.0" viewmodes="fullscreen">
-  <tizen:application id="FMTVVoKi01.VoKino" package="FMTVVoKi01" required_version="6.0"/>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://github.com/yavasilek/free-my-tv-plus/vokino" version="1.0.1" viewmodes="fullscreen">
+  <tizen:application id="FMTVVoKi01.VoKino" package="FMTVVoKi01" required_version="4.0"/>
   <name>VoKino+</name><author>Free My TV Plus contributors</author>
   <description>VoKino interface with a private TV-local session bridge for Free My TV Plus.</description>
   <content src="index.html"/><icon src="icon.png"/>

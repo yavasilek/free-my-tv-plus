@@ -9,7 +9,7 @@
 | Телевизор | Что скачать | Статус |
 | --- | --- | --- |
 | Xiaomi и другие **Android TV / Google TV 8.0+** | [FreeMyTV-Plus-AndroidTV.apk](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.1.0-plus.1/FreeMyTV-Plus-AndroidTV.apk) | 2.1.0, предварительный выпуск, VoKino+ внутри |
-| **Samsung Tizen 6+** | Два WGT из [v2.0.0-plus.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.0-plus.1) | Предварительная 2.0; нужна своя подпись |
+| **Samsung Tizen 4+** | Два WGT из [v2.0.1-plus.1](https://github.com/yavasilek/free-my-tv-plus/releases/tag/v2.0.1-plus.1) | Предварительная 2.0.1, нужна своя подпись |
 | LG webOS | [Документация оригинала](README.upstream.md) | Оригинал сохранён; **дополнений Plus для LG нет** |
 
 Найдите модель и ОС в меню «Об устройстве»: диагональ не определяет платформу. Телефоны, Fire TV и Xiaomi с другой ОС не являются подтверждёнными устройствами Android Plus. APK проверен в эмуляторе Android TV 9; физический Xiaomi S-серии ещё требует проверки.
@@ -37,7 +37,7 @@ Samsung-сертификат, root, ADB, отключение штатного l
 
 WGT из релиза не подписаны персональным сертификатом. Их нельзя просто открыть с флешки. Если SDK незнаком, передайте [готовое задание помощнику](docs/ASSISTANT.md#готовое-задание-для-помощника).
 
-Нужны компьютер и ТВ в одной сети, свой аккаунт Samsung, Tizen Studio с Samsung TV Extension и Certificate Extension, команды `tizen` и `sdb`. При нестандартном расположении SDK задайте `TIZEN_STUDIO`. Plus рассчитан на Tizen 6+, хотя оригинал поддерживает более старые ТВ.
+Нужны компьютер и ТВ в одной сети, свой аккаунт Samsung, Tizen Studio с Samsung TV Extension и Certificate Extension, команды `tizen` и `sdb`. При нестандартном расположении SDK задайте `TIZEN_STUDIO`. Оба WGT рассчитаны на Tizen 4.0 и новее. Оболочке нужна поддержка фонового веб-сервиса на конкретной прошивке. Для Tizen 4 и 5 установка и работа на физическом ТВ требуют проверки. [Примечания к выпуску](docs/releases/v2.0.1-plus.1.md).
 
 1. На ТВ откройте **Apps**, наберите `1 2 3 4 5`, включите Developer Mode. **Host PC IP** — IP своего **компьютера**, а не телевизора. Полностью перезапустите ТВ.
 2. Подключите ТВ в Device Manager. В Certificate Manager создайте Samsung-профиль: author certificate и **Partner** distributor certificate с DUID своего ТВ. При обновлении используйте **прежний author certificate**. Если доступно **Permit to install applications**, разрешите установку на этом устройстве.

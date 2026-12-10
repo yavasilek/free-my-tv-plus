@@ -11,11 +11,11 @@ def build(target):
     files = {name: (ROOT / 'vokino-plus' / name).read_bytes() for name in
              ('index.html', 'loader.js', 'session.js', 'episode-duration.js', 'config.xml', 'icon.png')}
     files['vokino-session-protocol.js'] = (ROOT / 'vokino-session-protocol.js').read_bytes()
-    ET.fromstring(files['config.xml'])
+    manifest = ET.fromstring(files['config.xml'])
     with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as archive:
         for name, value in sorted(files.items()):
             archive.writestr(name, value)
-    print('Built VoKino+ 1.0.0 (unsigned, no account configuration).')
+    print('Built VoKino+ %s (unsigned, no account configuration).' % manifest.get('version'))
 
 
 if __name__ == '__main__':

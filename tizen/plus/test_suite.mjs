@@ -3,6 +3,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import './test_vokino_progress.mjs';
 import './test_vokino_session.mjs';
+import './test_legacy_fetch_abort.mjs';
 const sectionsCode = fs.readFileSync(new URL('./vokino-sections.js', import.meta.url), 'utf8');
 const code = fs.readFileSync(new URL('./compact-adapter.js', import.meta.url), 'utf8');
 function row(id, extra = {}) {return {details: {id, type: 'movie', name: 'Example',

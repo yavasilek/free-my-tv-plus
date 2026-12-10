@@ -28,6 +28,8 @@ class BuildTests(unittest.TestCase):
                 manifest = ET.fromstring(archive.read('config.xml'))
                 ns = {'t': 'http://tizen.org/ns/widgets'}
                 self.assertEqual(manifest.find('t:application', ns).get('id'), 'FMTVVoKi01.VoKino')
+                self.assertEqual(manifest.find('t:application', ns).get('required_version'), '4.0')
+                self.assertEqual(manifest.get('version'), '1.0.1')
                 for control in manifest.findall('t:app-control', ns):
                     self.assertEqual(len(control.findall('t:operation', ns)), 1,
                         'Samsung accepts one operation per app-control declaration')
@@ -45,9 +47,10 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(original, before, 'Default builds must remain untouched')
         ns = {'t': 'http://tizen.org/ns/widgets', 'w': 'http://www.w3.org/ns/widgets'}
         manifest = ET.fromstring(app['config.xml'])
-        self.assertEqual(manifest.get('version'), '2.0.0')
+        self.assertEqual(manifest.get('version'), '2.0.1')
         self.assertEqual(manifest.find('w:name', ns).text, 'Free My TV Plus')
-        self.assertEqual(manifest.find('t:application', ns).get('required_version'), '6.0')
+        self.assertEqual(manifest.find('t:application', ns).get('required_version'), '4.0')
+        self.assertLess(app['index.html'].index(b'legacy-fetch-abort.js'), app['index.html'].index(b'vokino-progress.js'))
         self.assertEqual(manifest.find('t:setting', ns).get('background-support'), 'disable')
         service = manifest.find('t:service', ns)
         self.assertEqual(service.get('id'), 'FreeMyTVio.Autostart')
