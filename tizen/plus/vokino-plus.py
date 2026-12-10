@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 
 def build(target):
     files = {name: (ROOT / 'vokino-plus' / name).read_bytes() for name in
-             ('index.html', 'loader.js', 'session.js', 'config.xml', 'icon.png')}
+             ('index.html', 'loader.js', 'session.js', 'episode-duration.js', 'config.xml', 'icon.png')}
     files['vokino-session-protocol.js'] = (ROOT / 'vokino-session-protocol.js').read_bytes()
     ET.fromstring(files['config.xml'])
     with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as archive:

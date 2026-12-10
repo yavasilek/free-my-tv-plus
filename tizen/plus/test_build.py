@@ -20,7 +20,9 @@ class BuildTests(unittest.TestCase):
             runpy.run_path(str(ROOT / 'tizen/plus/vokino-plus.py'))['build'](target)
             with zipfile.ZipFile(target) as archive:
                 self.assertEqual(set(archive.namelist()), {'index.html', 'loader.js', 'session.js',
-                    'config.xml', 'icon.png', 'vokino-session-protocol.js'})
+                    'episode-duration.js', 'config.xml', 'icon.png', 'vokino-session-protocol.js'})
+                scripts = archive.read('index.html')
+                self.assertLess(scripts.index(b'src="episode-duration.js"'), scripts.index(b'src="loader.js"'))
                 self.assertEqual(archive.read('vokino-session-protocol.js'),
                     (ROOT / 'tizen/plus/vokino-session-protocol.js').read_bytes())
                 manifest = ET.fromstring(archive.read('config.xml'))
