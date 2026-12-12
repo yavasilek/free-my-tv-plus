@@ -65,7 +65,7 @@ def apply(files):
     home = replace_once(home, 'shelf = out;', 'shelf = out;\n    VoKinoBridge.setFavorites(shelf.map(function (a) { return a.id; }));', 'synchronize favorite app targets')
     home = replace_once(home, "label: tr('Shelf'), value:", "label: 'Избранные приложения', value:", 'favorites setting name')
     home = replace_once(home, "      {label: tr('Dim'), value: dimName(),",
-        "      {label: 'Оформление дока', value: '›', dockStyle: true, step: function (d) { if (d >= 0) DockStyle.open(); }},\n      {label: tr('Dim'), value: dimName(),", 'dock appearance next to theme setting')
+        "      {label: 'Показывать док', toggle: DockStyle.visible(), step: function () { DockStyle.toggleVisible(); }},\n      {label: 'Оформление дока', value: '›', dockStyle: true, step: function (d) { if (d >= 0) DockStyle.open(); }},\n      {label: tr('Dim'), value: dimName(),", 'dock appearance next to theme setting')
     home = replace_once(home, "title.appendChild(document.createTextNode(forInputs ? tr('Inputs') : tr('Shelf')));",
         "title.appendChild(document.createTextNode(forInputs ? tr('Inputs') : 'Избранные приложения'));", 'favorites editor title')
     home = replace_once(home, "var row = el('div', 'row', holder, I18N.name(forInputs ? item.label || tr('Live TV') : item.title));",
@@ -114,6 +114,12 @@ def apply(files):
         '    renderAll();\n    restoreSelection();\n    restInDrawer();', 'restore after cold start')
     home = configure_sections(home)
     home = configure_top_controls(home)
+    home = replace_once(home, 'function updateFocus() {', """function updateFocus() {
+    if (st.zone === Z.SHELF && !DockStyle.visible()) {
+      st.zone = Z.TOP;
+      st.top = TAB_KIND.length + 2;
+    }""", 'keep focus on settings when dock is hidden')
+    home = replace_once(home, 'if (st.zone !== Z.SHELF && shelf.length)', 'if (DockStyle.visible() && st.zone !== Z.SHELF && shelf.length)', 'back from top without hidden dock')
     home = replace_once(home, '    followSoon();', '    followSoon();\n    if (window.CatalogHome) CatalogHome.paint();', 'catalogue focus follows launcher focus')
     home = replace_once(home, "      {label: 'Разделы VoKino',", "      {label: 'Каталоги и вкладки', value: '›', catalogs: true, step: function (d) { if (d >= 0) CatalogConfig.open(); }},\n      {label: 'Профиль MyShows', value: MyShowsCatalog.profile() || 'Не подключен', opens: true, myshows: true, step: function (d) { if (d >= 0) MyShowsCatalog.open(); }},\n      {label: 'Разделы VoKino',", 'catalogue configuration setting')
     home = replace_once(home, "function sheetOpen() { return ", "function sheetOpen() { return st.zone === 'catalog-config' || st.zone === 'myshows-movie' || ", 'catalogue configuration blocks screensaver')
@@ -130,7 +136,7 @@ def apply(files):
     </tizen:service>
 '''
     manifest = manifest.replace('<name>Free My TV</name>', '<name>Free My TV Plus</name>')
-    manifest = replace_once(manifest, 'version="2.0.0"', 'version="2.0.1"', 'Plus widget version')
+    manifest = replace_once(manifest, 'version="2.0.0"', 'version="2.0.2"', 'Plus widget version')
     manifest = manifest.replace('<tizen:profile name="tv-samsung"/>', '<tizen:privilege name="http://tizen.org/privilege/filesystem.read"/>\n    <tizen:privilege name="http://tizen.org/privilege/filesystem.write"/>\n    <tizen:profile name="tv-samsung"/>')
     manifest = replace_once(manifest, 'required_version="2.3"', 'required_version="4.0"', 'Plus Tizen minimum')
     files.update({'index.html': index.encode(), 'data.js': data.encode(), 'home.js': home.encode(),

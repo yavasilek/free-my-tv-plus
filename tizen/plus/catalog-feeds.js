@@ -61,7 +61,7 @@
       }).map(function (t) { return t.id === 'episodes' ? MyShowsCatalog.recentInOverview() : MyShowsCatalog.items(t.id); })) : MyShowsCatalog.items(tab);
       return items.slice((page - 1) * Prefs.cards(), page * Prefs.cards());
     }
-    if (service === 'vokino') return Data.picks(tab === 'overview' ? null : 'vokino-' + tab).map(function (p) { return {id: p.id, title: p.title, poster: p.poster, meta: p.meta, app: p.app}; });
+    if (service === 'vokino') return Data.picks(tab === 'overview' ? null : 'vokino-' + tab).map(function (p) { return {id: p.id, kind: p.kind, title: p.title, poster: p.poster, meta: p.meta, app: p.app}; });
     if ((service === 'kinopoisk' && (!TopControls.kinopoiskApp() || !KinopoiskCatalog.hasKey())) || (service === 'ivi' && !TopControls.iviApp())) return [];
     if (tab === 'overview') {
       var groups = CatalogConfig.tabs(service).filter(function (t) { return t.id !== 'overview'; }).map(function (t) { ensure(service, t.id, 1); return (cache[cacheKey(service, t.id, 1)] || {}).items || []; });

@@ -22,3 +22,5 @@
 - IF publishing or installing Samsung Plus 2.0.1, checking Tizen 4/5 compatibility, VoKino completion or episode durations -> read [[docs/releases/v2.0.1-plus.1.md]]
 - IF installing or updating SmartTube from the Android Plus settings, checking APK trust or testing its native installer -> read [[android/plus/README.md]]
 - IF publishing the Android Plus 2.1 SmartTube installer release -> read [[docs/releases/v2.1.0-plus.1.md]]
+
+- IF publishing or installing Samsung Plus 2.0.2 with VoKino episode selection, bulk marks and optional dock -> read [[docs/releases/v2.0.2-plus.1.md]]

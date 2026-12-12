@@ -71,7 +71,7 @@
         view.tabStamp = tabStamp; view.tabs.textContent = '';
         tabs.forEach(function (tab) { var button = node('button', 'catalog-tab', view.tabs, tab.name); button.type = 'button'; button.setAttribute('data-tab', tab.id); button.onclick = function () { selectTab(id, tab.id); focusRow(id, 'tabs'); }; });
       }
-      var items = selected.tab ? CatalogFeeds.picks(id, selected.tab, selected.page) : [], stamp = selected.tab + ':' + selected.page + ':' + items.map(function (p) { return p.id + ':' + (p.type || '') + ':' + p.title + ':' + (p.meta || ''); }).join('|');
+      var items = selected.tab ? CatalogFeeds.picks(id, selected.tab, selected.page) : [], stamp = selected.tab + ':' + selected.page + ':' + items.map(function (p) { return p.id + ':' + (p.kind || '') + ':' + (p.type || '') + ':' + p.title + ':' + (p.meta || ''); }).join('|');
       if (stamp !== view.stamp) {
         view.stamp = stamp; view.items = items; view.cards.textContent = ''; if (items.length) selected.card = Math.max(0, Math.min(selected.card, items.length - 1));
         items.forEach(function (item, index) {
@@ -121,10 +121,155 @@
     else if (dy < 0) { if (at > 0) { activeService = rows[at - 1].id; part = 'cards'; } else { utilities(lastUtility); return; } }
     else if (dy > 0 && part === 'tabs' && view && view.items.length) part = 'cards';
     else if (dy > 0 && at + 1 < rows.length) { activeService = rows[at + 1].id; part = 'tabs'; }
-    else if (dy > 0) { FreeMyTV.state.zone = 'shelf'; FreeMyTV.move(0, 0); focus(); return; }
+    else if (dy > 0) { if (!DockStyle.visible()) return; FreeMyTV.state.zone = 'shelf'; FreeMyTV.move(0, 0); focus(); return; }
     FreeMyTV.state.zone = part === 'tabs' ? 'catalog-tabs' : 'catalog-cards'; focus();
   }
+  var held = null, dialog = null, pageSize = 8;
+  function selectedSeries() {
+    var view = elements.vokino;
+    if (activeService !== 'vokino' || FreeMyTV.state.zone !== 'catalog-cards' || !view || view.opening) return null;
+    var item = view.items[state('vokino').card];
+    return item && item.kind === 'tv' ? item : null;
+  }
+  function cancelHold() {
+    if (held) clearTimeout(held.timer);
+    held = null;
+  }
+  function dismiss() {
+    cancelHold();
+    if (dialog) { dialog.layer.remove(); dialog = null; focus(); }
+  }
+  function drawEpisodes(d) {
+    var list = d.report.missing, pages = Math.ceil(list.length / pageSize);
+    var start = d.page * pageSize, visible = list.slice(start, start + pageSize);
+    d.content.textContent = '';
+    node('div', 'episode-count', d.content, d.notice || 'Не просмотрено · ' + list.length + ' из ' + d.report.total);
+    function button(cls, index, text) {
+      var el = node('div', cls + (d.cursor === index ? ' current' : ''), d.content, text);
+      el.onclick = function () { d.cursor = index; episodeKey(d, 13); };
+      return el;
+    }
+    button('episode-option', -1, d.selected.size === list.length ? 'Снять все галочки' : 'Выбрать все серии (' + list.length + ')');
+    visible.forEach(function (entry, i) {
+      var row = button('episode-line', i);
+      var check = node('span', 'episode-check', row);
+      check.classList.toggle('checked', d.selected.has(entry));
+      node('span', '', row, 'Сезон ' + entry.season + '  ·  Серия ' + entry.episode);
+      node('span', 'episode-progress', row, entry.percent ? entry.percent + '%' : 'Без отметки');
+    });
+    var submit = button('episode-option', visible.length, 'Отметить просмотренными · ' + d.selected.size);
+    submit.classList.toggle('inactive', !d.selected.size);
+    d.hint.textContent = (pages > 1 ? '← →  ' + (d.page + 1) + ' из ' + pages + '     ' : '') + 'OK — выбрать     Назад — закрыть';
+  }
+  function confirmEpisodes(d) {
+    d.confirming = true;
+    d.content.textContent = 'Отметить в VoKino как просмотренные? Выбрано серий: ' + d.selected.size;
+    node('div', 'episode-action', d.content, 'Подтвердить').onclick = function () { episodeKey(d, 13); };
+    d.hint.textContent = 'OK — подтвердить     Назад — изменить выбор';
+  }
+  function saveEpisodes(d) {
+    d.confirming = false; d.saving = true;
+    d.hint.textContent = 'Назад — остановить оставшиеся';
+    d.report.mark(Array.from(d.selected), function () { return dialog === d; }, function (i, total) {
+      d.content.textContent = 'Сохраняем в VoKino · ' + i + ' из ' + total;
+    }).then(function (result) {
+      if (dialog !== d) return;
+      if (!result) throw new Error('Unverified');
+      d.saving = false;
+      d.notice = 'VoKino подтвердил ' + result.confirmed + ' из ' + result.total;
+      d.report = result.report;
+      d.selected.clear(); d.page = 0; d.cursor = 0;
+      if (d.report.missing.length) drawEpisodes(d);
+      else {
+        d.content.textContent = d.notice + (result.confirmed === result.total ? '. Все серии просмотрены.' : '. Проверьте отметки позже.');
+        d.report = null; d.hint.textContent = 'Назад — закрыть';
+      }
+    }).catch(function () {
+      if (dialog !== d) return;
+      d.saving = false; d.report = null;
+      d.content.textContent = 'Не удалось подтвердить отметки. Откройте список заново для проверки.';
+      d.hint.textContent = 'Назад — закрыть';
+    });
+  }
+  function episodeKey(d, key) {
+    if (d.saving) return;
+    if (d.confirming) { if (key === 13) saveEpisodes(d); return; }
+    if (!d.report) return;
+    var list = d.report.missing, start = d.page * pageSize, count = Math.min(pageSize, list.length - start);
+    d.notice = '';
+    if (key === 37 || key === 39) {
+      d.page = Math.max(0, Math.min(Math.ceil(list.length / pageSize) - 1, d.page + (key === 37 ? -1 : 1)));
+      d.cursor = 0;
+    } else if (key === 38 || key === 40) {
+      d.cursor += key === 38 ? -1 : 1;
+      if (d.cursor < -1) d.cursor = count;
+      if (d.cursor > count) d.cursor = -1;
+    } else if (d.cursor === count) {
+      if (d.selected.size) return confirmEpisodes(d);
+    } else if (d.cursor === -1) {
+      d.selected = d.selected.size === list.length ? new Set() : new Set(list);
+      d.cursor = count;
+    } else {
+      var entry = list[start + d.cursor];
+      if (d.selected.has(entry)) d.selected.delete(entry);
+      else d.selected.add(entry);
+    }
+    drawEpisodes(d);
+  }
+  function loadEpisodes(d) {
+    d.menu = false;
+    d.content.textContent = 'Проверяем отметки VoKino…';
+    d.hint.textContent = 'Назад — закрыть';
+    VoKinoBridge.seriesReport(d.item.id).then(function (report) {
+      if (dialog !== d) return;
+      if (!report) d.content.textContent = 'Не удалось проверить серии. Попробуйте позже.';
+      else if (report.loginRequired) d.content.textContent = 'Для проверки серий войдите в VoKino+.';
+      else if (!report.total) d.content.textContent = 'Вышедших серий пока нет.';
+      else if (!report.missing.length) d.content.textContent = 'Все вышедшие серии просмотрены.';
+      else { d.report = report; drawEpisodes(d); }
+    }).catch(function () {
+      if (dialog === d) d.content.textContent = 'Не удалось получить отметки VoKino.';
+    });
+  }
+  function holdSeries(item) {
+    var press = held = {item: item};
+    press.timer = setTimeout(function () {
+      if (press !== held || selectedSeries() !== item || document.hidden) return;
+      var layer = node('div', 'episode-layer', document.getElementById('stage'));
+      var panel = node('div', 'episode-panel', layer);
+      panel.setAttribute('role', 'dialog');
+      node('div', 'episode-heading', panel, item.title);
+      var d = dialog = {layer: layer, item: item, menu: true, page: 0, cursor: 0, selected: new Set(),
+        content: node('div', 'episode-content', panel), hint: node('div', 'episode-hint', panel, 'OK — выбрать     Назад — закрыть')};
+      node('div', 'episode-action', d.content, 'Не просмотрено').onclick = function () { if (!held) loadEpisodes(d); };
+    }, 850);
+  }
+  window.addEventListener('blur', dismiss);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) dismiss(); });
+  document.addEventListener('keyup', function (e) {
+    if (e.keyCode === 13 && dialog) dialog.okDown = false;
+    if (e.keyCode !== 13 || !held) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var item = held.item;
+    cancelHold();
+    if (!dialog && selectedSeries() === item) launch();
+  }, true);
   document.addEventListener('keydown', function (e) {
+    var key = e.keyCode;
+    if (held && key === 13) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (key !== 13) cancelHold();
+    if (dialog && [37, 38, 39, 40, 13, 10009, 461, 27, 8].indexOf(key) >= 0) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (FreeMyTV.poke(false)) return;
+      if (key === 13 && (dialog.okDown || e.repeat)) return;
+      if (key === 13) dialog.okDown = true;
+      if ([10009, 461, 27, 8].indexOf(key) >= 0) {
+        if (dialog.confirming) { dialog.confirming = false; drawEpisodes(dialog); }
+        else dismiss();
+      } else if (key === 13 && dialog.menu) loadEpisodes(dialog);
+      else episodeKey(dialog, key);
+      return;
+    }
     var st = FreeMyTV.state, custom = st.zone === 'catalog-tabs' || st.zone === 'catalog-cards', utility = st.zone === 'top' && st.top >= oldTopCount();
     if (!custom && !(st.zone === 'shelf' && e.keyCode === 38) && !(utility && [37, 39, 40].indexOf(e.keyCode) >= 0)) return;
     if ([37, 38, 39, 40, 13, 10009, 461, 27, 8].indexOf(e.keyCode) < 0) return;
@@ -132,7 +277,7 @@
     if (st.zone === 'shelf') { var rows = services(); focusRow(activeService || (rows.length ? rows[rows.length - 1].id : ''), 'cards'); return; }
     if (utility) { lastUtility = st.top - oldTopCount(); if (e.keyCode === 40) focusRow(services()[0] && services()[0].id, 'tabs'); else { var slots = TopControls.slots(), at = slots.indexOf(lastUtility); utilities(slots[Math.max(0, Math.min(slots.length - 1, at + (e.keyCode === 39 ? 1 : -1)))]); } return; }
     if (e.keyCode >= 37 && e.keyCode <= 40) move(e.keyCode === 37 ? -1 : e.keyCode === 39 ? 1 : 0, e.keyCode === 38 ? -1 : e.keyCode === 40 ? 1 : 0);
-    else if (e.keyCode === 13) { if (part === 'tabs') { part = 'cards'; FreeMyTV.state.zone = 'catalog-cards'; focus(); } else launch(); }
+    else if (e.keyCode === 13) { if (part === 'tabs') { part = 'cards'; FreeMyTV.state.zone = 'catalog-cards'; focus(); } else if (selectedSeries()) holdSeries(selectedSeries()); else launch(); }
     else { FreeMyTV.state.zone = 'shelf'; FreeMyTV.move(0, 0); focus(); }
   }, true);
   document.documentElement.classList.add('catalog-main');

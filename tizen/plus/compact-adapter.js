@@ -30,6 +30,29 @@
     var a = stored(ACCOUNT);
     return a && ALLOWED.indexOf(a.base) >= 0 && typeof a.token === 'string' && a.token.length > 8 && a.key ? a : null;
   }
+  bridge.seriesReport = function (id) {
+    var a = account();
+    if (!a) return Promise.resolve({loginRequired: true});
+    function sameAccount() {
+      var current = account();
+      return current && current.key === a.key && current.token === a.token;
+    }
+    function attach(report) {
+      if (!report || !sameAccount()) return null;
+      report.mark = function (selected, active, progress) {
+        return VoKinoProgress.markEpisodes(a, id.slice(7), report, selected, function () {
+          return sameAccount() && active();
+        }, progress).then(function (result) {
+          if (!result || !attach(result.report)) return null;
+          var finished = result.report.total > 0 && !result.report.missing.length;
+          if (!finished || result.confirmed === result.total) saveCompletion(id, finished);
+          return result;
+        });
+      };
+      return report;
+    }
+    return VoKinoProgress.seriesReport(a, id.slice(7)).then(attach);
+  };
   function owner() { var a = account(); return a ? a.key : 'public'; }
   function completed() {
     var key = owner();
@@ -55,9 +78,14 @@
   function checkNextSeries() {
     var a = account(), id = checkQueue.shift();
     if (!a || !id || document.hidden) { checking = false; return; }
+    var previous = completed()[id];
     VoKinoProgress.completedSeries(a, id.slice(7)).then(function (finished) {
       var current = account();
       if (!current || current.key !== a.key || current.token !== a.token) return;
+      if (completed()[id] === previous) saveCompletion(id, finished);
+    }).then(function () { setTimeout(checkNextSeries, 1600); });
+  }
+  function saveCompletion(id, finished) {
       var rows = completed(), old = rows[id];
       // A failed read neither hides a new card nor erases previously verified progress.
       rows[id] = {at: Date.now(), finished: finished === null && old ? old.finished : finished, retry: finished === null};
@@ -68,7 +96,6 @@
       }
       try { localStorage.setItem(COMPLETION, JSON.stringify(completion)); } catch (e) {}
       if (!!(old && old.finished === true) !== (rows[id].finished === true)) Data.settingsChanged();
-    }).then(function () { setTimeout(checkNextSeries, 1600); });
   }
   function valid(p) {
     return p && /^vokino:[a-f0-9]{24}$/.test(p.id) && (p.kind === 'movie' || p.kind === 'tv') &&

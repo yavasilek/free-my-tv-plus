@@ -16,3 +16,6 @@
 .dock-swatch { display: inline-block; width: 22px; height: 22px; margin-right: 14px; vertical-align: -2px; border-radius: 50%; border: 1px solid #949494; }
 .dock-style-footer { margin-top: 14px; font-size: 22px; line-height: 32px; color: #b4b4b4; }
 .dock-style-saved { float: right; }
+
+.dock-hidden #platter, .dock-hidden #tiles, .dock-hidden #favorites-hint { display: none !important; }
+.dock-hidden #catalog-home { bottom: 42px; }

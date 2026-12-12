@@ -27,3 +27,23 @@ body:not(.night) .catalog-tab, body:not(.night) .catalog-meta, body:not(.night) 
 body:not(.night) .catalog-tab.on { color: #1D1D1F; background: #E5E5EA; }
 body:not(.night) .catalog-tab.focus, body:not(.night) .catalog-card.focus { border-color: #1D1D1F; }
 body:not(.night) .catalog-poster { background: #E5E5EA; }
+
+.episode-layer { position:absolute; top:0; left:0; right:0; bottom:0; z-index:1500; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.73); }
+.episode-panel { width:840px; padding:40px 48px; background:#171a20; color:white; border-radius:28px; box-shadow:0 16px 80px #000; }
+.episode-heading { font-size:42px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:24px; }
+.episode-content { font-size:32px; }
+.episode-action { background:white; color:#16191f; font-weight:600; padding:20px 26px; border-radius:14px; }
+.episode-count { color:#bad9ff; margin-bottom:14px; }
+.episode-line { display:flex; align-items:center; padding:8px 16px; border-radius:10px; }
+.episode-progress, .episode-hint { color:#c3cad5; }
+.episode-hint { font-size:26px; margin-top:26px; white-space:pre; }
+
+.episode-option { padding:10px 16px; border-radius:10px; background:#303640; margin:10px 0; }
+.episode-option.inactive { opacity:.6; }
+.episode-panel .current { background:#fff; color:#16191f; }
+.episode-progress { margin-left:auto; }
+.current .episode-progress { color:#454951; }
+.episode-check { width:28px; height:28px; border:2px solid currentColor; border-radius:6px; margin-right:20px; }
+.episode-check.checked { background:#1364c8; border-color:#1364c8; }
+.episode-check.checked::after { display:block; content:''; width:9px; height:17px; border:solid white; border-width:0 4px 4px 0; transform:rotate(45deg); margin:1px auto; }
+.episode-content .episode-action { margin-top:20px; }

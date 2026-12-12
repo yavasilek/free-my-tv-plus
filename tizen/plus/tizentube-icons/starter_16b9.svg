@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
-  <rect width="1920" height="1080" fill="#064F56"/>
-  <rect x="160" y="405" width="380" height="270" rx="64" fill="#FFFFFF"/>
-  <path d="M308 465L308 615L435 540Z" fill="#064F56"/>
+  <rect width="1920" height="1080" fill="#151619"/>
+  <rect x="160" y="405" width="380" height="270" rx="64" fill="#FF2539"/>
+  <path d="M308 465L308 615L435 540Z" fill="#FFFFFF"/>
   <text x="620" y="540" dominant-baseline="central" font-family="Segoe UI, sans-serif" font-size="165" font-weight="700" fill="#FFFFFF">TizenTube</text>
   <path d="M1615 427V653M1502 540H1728" fill="none" stroke="#FFDC68" stroke-width="68" stroke-linecap="round"/>
 </svg>

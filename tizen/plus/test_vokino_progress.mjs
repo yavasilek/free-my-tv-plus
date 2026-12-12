@@ -33,6 +33,40 @@ assert.equal(Object.keys(changed({rows:{Filmix:{}}},after,1000)).length,0,'Missi
 assert.equal(Object.keys(parse({channels:[{title:'Unknown',submenu:[{title:'Unknown',details:{air_date:'28.04.2026'}}]}]})).length,0,'No positional guesses');
 assert.equal(Object.keys(parse({channels:[{title:'Сезон 2',submenu:[{title:'Серия 1',details:{air_date:'28.04.2026'},timeline:{season:1,episode:1,current:0,time:1000}}]}]})).length,0,'Conflicting numbering is rejected');
 assert.equal(Object.keys(parse({channels:[{title:'Сезон 1',submenu:[{title:'Серия 1',details:{air_date:'31.02.2026'}}]}]})).length,0,'Impossible dates are rejected');
+const marathon=boot();
+const seasons=Array.from({length:17},(_,i)=>({title:'Сезон '+(i+1),submenu:Array.from({length:10},(_,j)=>({
+  title:'Серия '+(j+1),details:{air_date:'10.11.2023'},
+  timeline:i===1&&j===4?null:{season:i+1,episode:j+1,current:60,time:60}
+}))})).reverse();
+marathon.box.fetch=async url=>({ok:true,json:async()=>url.includes('/view/')?
+  {details:{id,type:'serial'},online:{Filmix:'/v2/online/fixture'}}:{channels:seasons}});
+const report=()=>marathon.box.VoKinoProgress.seriesReport(account,id);
+assert.deepEqual(JSON.parse(JSON.stringify(await report())),{total:170,missing:[{season:2,episode:5,percent:0}]});
+seasons[0].submenu[0].timeline.current=30;
+assert.deepEqual(Array.from((await report()).missing,e=>e.percent),[0,50]);
+const writes=[];
+const batchTest=boot();
+batchTest.box.setTimeout=(fn,ms)=>{if(ms===1800)fn();};
+const batchRows=[1,2,3].map(n=>({title:'Серия '+n,ident:'ep:'+n,details:{air_date:'10.11.2023'}}));
+batchTest.box.fetch=async url=>{
+  const u=new URL(url);
+  if(u.pathname==='/v2/timeline/watch'){
+    const ident=u.searchParams.get('ident');
+    writes.push([ident,u.searchParams.get('current'),u.searchParams.get('time'),u.searchParams.has('all')]);
+    if(ident==='ep:1') batchRows[0].timeline={season:1,episode:1,current:60,time:60};
+    return {ok:true,json:async()=>({})};
+  }
+  return {ok:true,json:async()=>url.includes('/view/')?
+    {details:{id,type:'serial'},online:{Filmix:'/v2/online/fixture'}}:{channels:[{title:'Сезон 1',submenu:batchRows}]}};
+};
+const api=batchTest.box.VoKinoProgress, initial=await api.seriesReport(account,id);
+const selected=[initial.missing[0],initial.missing[2],initial.missing[0],{episode:2}];
+assert.equal(await api.markEpisodes(account,id,initial,selected,()=>false,()=>{}),null);
+assert.equal(writes.length,0);
+const result=await api.markEpisodes(account,id,initial,selected,()=>true,()=>{});
+assert.deepEqual(writes,[['ep:1','60','60',false],['ep:3','60','60',false]]);
+assert.equal(result.confirmed,1);
+assert.deepEqual(Array.from(result.report.missing,e=>e.episode),[2,3]);
 const completion=boot();
 const episode=(n,current,date='10.11.2023')=>({title:'Серия '+n,details:{air_date:date},
   ...(current===null?{}:{timeline:{season:1,episode:n,current,time:1000}})});

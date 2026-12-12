@@ -93,7 +93,9 @@ def build(preview, config, profile, plus=False):
     version = re.search(r'<widget [^>]*version="([^"]+)"', manifest).group(1)
     app = webapp.files(config, 'tizen/build.py')
     app['config.xml'] = manifest.encode('utf-8')
-    with open(os.path.join(ROOT, 'tizen', 'icon.png'), 'rb') as f:
+    # Smart Hub may display a dark backing behind transparent corners.
+    icon = 'plus/smart-hub.png' if plus else 'icon.png'
+    with open(os.path.join(ROOT, 'tizen', icon), 'rb') as f:
         app['icon.png'] = f.read()
 
     if plus:

@@ -15,10 +15,19 @@
     if (typeof value.transparency === 'number' && isFinite(value.transparency)) base.transparency = Math.max(0, Math.min(100, Math.round(value.transparency)));
     return base;
   }
+  var visibilityKey = 'fmtv.dock-visible.v1', visible = true;
+  try { visible = localStorage.getItem(visibilityKey) !== '0'; } catch (e) {}
+  function toggleVisible() {
+    try { localStorage.setItem(visibilityKey, visible ? '0' : '1'); }
+    catch (e) { FreeMyTV.toast('Не удалось сохранить настройку дока'); return; }
+    visible = !visible;
+    apply();
+  }
   var settings = defaults();
   try { settings = normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
   var style = document.createElement('style'); style.id = 'dock-style-values'; document.head.appendChild(style);
   function apply() {
+    document.documentElement.classList.toggle('dock-hidden', !visible);
     var hex = settings.dock.slice(1), channels = [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
     style.textContent = '#platter{background:rgba(' + channels.join(',') + ',' + (100 - settings.transparency) / 100 + ')!important;box-shadow:none!important;}' +
       '#tiles .tile.focus::before,#tiles .tile.dock-preview::before{border-color:' + settings.border + ';}';
@@ -99,6 +108,7 @@
     else if (k === TV.keys.back || k === 27 || k === 8) close();
   }, true);
   window.DockStyle = {
+    visible: function () { return visible; }, toggleVisible: toggleVisible,
     open: open, close: close, isOpen: function () { return opened; },
     values: function () { return {border: settings.border, dock: settings.dock, transparency: settings.transparency}; }
   };

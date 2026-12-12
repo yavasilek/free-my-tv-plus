@@ -31,7 +31,7 @@
     var control = new AbortController(), timer = setTimeout(function () { control.abort(); }, timeout);
     options.signal = control.signal;
     return fetch(url, options).then(function (response) {
-      if (options.mode === 'no-cors') return null;
+      if (options.mode === 'no-cors' || response.status === 204) return null;
       if (!response.ok) throw new Error('Episode data unavailable');
       return response.json();
     }).then(function (data) {
@@ -41,7 +41,7 @@
     });
   }
 
-  function episodeProgress(playlist) {
+  function episodeProgress(playlist, identifiers) {
     var entries = {};
     (playlist.channels || []).forEach(function (season) {
       (season.submenu || []).forEach(function (entry) {
@@ -59,6 +59,7 @@
         var key = s + ':' + e + ':' + date[3] + '-' + date[2] + '-' + date[1];
         if (Object.prototype.hasOwnProperty.call(entries, key)) { entries[key] = null; return; }
         entries[key] = {current: current, duration: duration};
+        if (identifiers && (typeof entry.ident === 'string' || Number.isSafeInteger(entry.ident))) identifiers[key] = String(entry.ident);
       });
     });
     return entries;
@@ -83,39 +84,101 @@
 
   // History's watched flag means that playback was started, even for a series.
   // Use the ordinary episode inventory and the user's actual saved positions.
-  function playlistFinished(playlist, today) {
+  function playlistReport(playlist, today) {
     var seasons = playlist.channels;
     if (!Array.isArray(seasons) || !seasons.length || seasons.some(function (season) {
       return !Array.isArray(season.submenu) || !season.submenu.length;
     })) return null;
     var count = seasons.reduce(function (sum, season) { return sum + season.submenu.length; }, 0);
-    var rows = episodeProgress(playlist), keys = Object.keys(rows);
+    var ids = Object.create(null), rows = episodeProgress(playlist, ids), keys = Object.keys(rows);
     if (keys.length !== count || keys.some(function (key) { return !rows[key]; })) return null;
     var released = keys.filter(function (key) { return key.slice(-10) <= today; });
-    return released.length > 0 && released.every(function (key) {
-      var episode = rows[key];
-      return episode.duration > 0 && episode.current / episode.duration >= 0.9;
+    var missing = [];
+    released.forEach(function (key) {
+      var episode = rows[key], parts = key.split(':');
+      var ratio = episode.duration ? episode.current / episode.duration : 0;
+      if (ratio < 0.9) missing.push({season: Number(parts[0]), episode: Number(parts[1]), percent: Math.floor(ratio * 100)});
     });
+    missing.sort(function (a, b) { return a.season - b.season || a.episode - b.episode; });
+    var report = {total: released.length, missing: missing};
+    var counts = Object.create(null), byNumber = Object.create(null);
+    keys.forEach(function (key) {
+      var number = key.slice(0, -11);
+      byNumber[number] = byNumber[number] === undefined ? key : null;
+      counts[ids[key]] = (counts[ids[key]] || 0) + 1;
+    });
+    // Keep source identifiers in memory, out of UI, logs and history snapshots.
+    Object.defineProperty(report, 'lookup', {value: function (entry) {
+      var key = byNumber[entry.season + ':' + entry.episode], ident = ids[key];
+      if (!key || !ident || ident.length > 512 || ident.trim() !== ident || counts[ident] !== 1) return null;
+      var row = rows[key];
+      return {key: key, ident: ident, watched: row.duration > 0 && row.current / row.duration >= 0.9};
+    }});
+    return report;
   }
 
   function completedSeries(account, id) {
+    return seriesReport(account, id, true).then(function (report) {
+      return report === null ? null : report.total > 0 && !report.missing.length;
+    });
+  }
+
+  function seriesReport(account, id, background) {
     if (!/^[a-f0-9]{24}$/.test(id)) return Promise.resolve(null);
     var read = reader(account, 8000);
     return read('/v2/view/' + id).then(function (title) {
       if (!title.details || title.details.id !== id || seriesTypes.indexOf(title.details.type) < 0) return null;
-      if (!title.lastWatch || !Object.keys(title.lastWatch).length) return false;
+      if (background && (!title.lastWatch || !Object.keys(title.lastWatch).length)) return {total: 0, missing: []};
       var sources = title.online || {}, names = Object.keys(sources).slice(0, 3);
       function check(index) {
         if (document.hidden || index >= names.length) return null;
         var source = sources[names[index]], path = typeof source === 'string' ? source : source && source.playlist_url;
         if (!path) return check(index + 1);
         return Promise.resolve().then(function () { return read(path); }).then(function (playlist) {
-          var result = playlistFinished(playlist, new Date().toISOString().slice(0, 10));
+          var result = playlistReport(playlist, new Date().toISOString().slice(0, 10));
           return result === null ? check(index + 1) : result;
         }, function () { return check(index + 1); });
       }
       return check(0);
     }).catch(function () { return null; });
+  }
+
+  // Same per-episode manual mark as VoKino. Never send the title-wide all=true.
+  function markEpisodes(account, id, report, selected, active, progress) {
+    var batch = report.missing.filter(function (entry) { return selected.indexOf(entry) >= 0; });
+    var index = 0;
+    function next() {
+      if (!active() || document.hidden) return Promise.resolve(null);
+      if (index === batch.length) return seriesReport(account, id);
+      var target = report.lookup(batch[index++]);
+      progress(index, batch.length);
+      if (!target || target.watched || target.ident === id) return next();
+      var url = new URL(account.base + '/timeline/watch');
+      url.searchParams.set('ident', target.ident);
+      url.searchParams.set('current', '60');
+      url.searchParams.set('time', '60');
+      url.searchParams.set('webplayer', 'true');
+      url.searchParams.set('token', account.token);
+      return get(url.href, {credentials: 'omit', redirect: 'error'}, 6000).then(function (data) {
+        return data && data.error ? seriesReport(account, id) : next();
+      }, function () { return seriesReport(account, id); });
+    }
+    function verify(fresh) {
+      if (!fresh || !active()) return null;
+      var confirmed = batch.filter(function (entry) {
+        var before = report.lookup(entry), after = fresh.lookup(entry);
+        return before && after && before.key === after.key && before.ident === after.ident && after.watched;
+      });
+      return {report: fresh, confirmed: confirmed.length, total: batch.length};
+    }
+    return next().then(verify).then(function (result) {
+      if (!active() || document.hidden || (result && result.confirmed === batch.length)) return result;
+      // Allow delayed timeline propagation without repeating the writes.
+      return new Promise(function (resolve) { setTimeout(resolve, 1800); }).then(function () {
+        if (!active() || document.hidden) return null;
+        return seriesReport(account, id).then(verify).then(function (updated) { return updated || result; });
+      });
+    });
   }
 
   function movieHistory(request, titleId, pages) {
@@ -491,6 +554,6 @@
       syncHistory(account, true);
     }
   }
-  window.VoKinoProgress = {prepare: prepare, resume: resume, cancel: cancel, completedSeries: completedSeries, syncHistory: syncHistory, historyStatus: historyStatus,
+  window.VoKinoProgress = {prepare: prepare, resume: resume, cancel: cancel, completedSeries: completedSeries, seriesReport: seriesReport, markEpisodes: markEpisodes, syncHistory: syncHistory, historyStatus: historyStatus,
     historyEnabled: historyEnabled, setHistoryEnabled: setHistoryEnabled};
 })();

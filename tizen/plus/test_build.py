@@ -47,7 +47,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(original, before, 'Default builds must remain untouched')
         ns = {'t': 'http://tizen.org/ns/widgets', 'w': 'http://www.w3.org/ns/widgets'}
         manifest = ET.fromstring(app['config.xml'])
-        self.assertEqual(manifest.get('version'), '2.0.1')
+        self.assertEqual(manifest.get('version'), '2.0.2')
         self.assertEqual(manifest.find('w:name', ns).text, 'Free My TV Plus')
         self.assertEqual(manifest.find('t:application', ns).get('required_version'), '4.0')
         self.assertLess(app['index.html'].index(b'legacy-fetch-abort.js'), app['index.html'].index(b'vokino-progress.js'))
