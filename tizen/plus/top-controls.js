@@ -20,9 +20,9 @@
     kinopoiskApp: kinopoiskApp, iviApp: iviApp,
     slots: slots,
     preferred: function (last) { var visible = slots(); return visible.indexOf(last) >= 0 ? last : visible[0]; },
-    step: function (current, direction, tabs) {
+    step: function (current, direction, tabs, showTabs) {
       var stops = [], actions = slots();
-      for (var i = 0; i < tabs; i++) stops.push(i);
+      for (var i = 0; showTabs !== false && i < tabs; i++) stops.push(i);
       actions.forEach(function (slot) { stops.push(tabs + slot); });
       var at = stops.indexOf(current);
       if (at < 0) return tabs + actions[0];

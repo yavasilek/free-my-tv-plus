@@ -21,7 +21,9 @@ if [ "$what" = all ] || [ "$what" = android ]; then
   bash tools/test-remote.sh
   bash tools/test-order.sh
   bash tools/test-shelf.sh
+  bash tools/test-saver.sh
   bash tools/test-net.sh
+  bash tools/test-volume.sh
   bash tools/test-choice.sh
   bash tools/test-cec.sh
   bash tools/test-backup.sh
@@ -30,6 +32,7 @@ if [ "$what" = all ] || [ "$what" = android ]; then
   python3 android/plus/build.py --debug
   python3 android/plus/test_build.py
   node android/plus/test_platform.mjs
+  bash tools/test-notes.sh
 fi
 
 if [ "$what" = all ] || [ "$what" = web ]; then

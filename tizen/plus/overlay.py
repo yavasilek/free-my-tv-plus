@@ -136,7 +136,7 @@ def apply(files):
     </tizen:service>
 '''
     manifest = manifest.replace('<name>Free My TV</name>', '<name>Free My TV Plus</name>')
-    manifest = replace_once(manifest, 'version="2.0.0"', 'version="2.0.2"', 'Plus widget version')
+    manifest = replace_once(manifest, 'version="2.1.0"', 'version="2.0.2"', 'Plus widget version')
     manifest = manifest.replace('<tizen:profile name="tv-samsung"/>', '<tizen:privilege name="http://tizen.org/privilege/filesystem.read"/>\n    <tizen:privilege name="http://tizen.org/privilege/filesystem.write"/>\n    <tizen:profile name="tv-samsung"/>')
     manifest = replace_once(manifest, 'required_version="2.3"', 'required_version="4.0"', 'Plus Tizen minimum')
     files.update({'index.html': index.encode(), 'data.js': data.encode(), 'home.js': home.encode(),
@@ -174,8 +174,8 @@ def apply(files):
 def configure_sections(home):
     """Tab indices and utility-button indices follow the user's enabled sections."""
     home = replace_once(home,
-        'else if (dy < 0) { st.zone = Z.TOP; st.top = Data.hasKey() ? st.tab : 3; }',
-        'else if (dy < 0) { st.zone = Z.TOP; st.top = Data.hasKey() ? st.tab : TAB_KIND.length; }',
+        'else if (dy < 0) { st.zone = Z.TOP; st.top = tabsOn() ? st.tab : 3; }',
+        'else if (dy < 0) { st.zone = Z.TOP; st.top = tabsOn() ? st.tab : TAB_KIND.length; }',
         'card navigation uses dynamic Plus tabs')
     replacements = [
         ("var TAB_KIND = [null, 'vokino-history', 'vokino-favorites'];", "var TAB_KIND = VoKinoSections.tabs().map(function (t) { return t.key; });"),
@@ -189,16 +189,16 @@ def configure_sections(home):
         ('if (st.top === 3) { var box2', 'if (st.top === TAB_KIND.length) { var box2'),
         ('else if (st.top === 4) {', 'else if (st.top === TAB_KIND.length + 1) {'),
         ('else if (st.top === 6) VoKinoSearch.open();', 'else if (st.top === TAB_KIND.length + 3) VoKinoSearch.open();'),
-        ('st.top = Data.hasKey() ? st.tab : 3;', 'st.top = Data.hasKey() ? st.tab : TAB_KIND.length;'),
-        ('Math.max(Data.hasKey() ? 0 : 3, Math.min(6, st.top + dx))', 'Math.max(Data.hasKey() ? 0 : TAB_KIND.length, Math.min(TAB_KIND.length + 3, st.top + dx))'),
+        ('st.top = tabsOn() ? st.tab : 3;', 'st.top = tabsOn() ? st.tab : TAB_KIND.length;'),
+        ('Math.max(tabsOn() ? 0 : 3, Math.min(6, st.top + dx))', 'Math.max(tabsOn() ? 0 : TAB_KIND.length, Math.min(TAB_KIND.length + 3, st.top + dx))'),
         ('if (st.top < 3) selectTab(st.top);', 'if (st.top < TAB_KIND.length) selectTab(st.top);'),
         ('st.top < 3 ? 0 : cards.length - 1', 'st.top < TAB_KIND.length ? 0 : cards.length - 1'),
-        ('index < 3 && !Data.hasKey()', 'index < TAB_KIND.length && !Data.hasKey()'),
+        ('index < 3 && !tabsOn()', 'index < TAB_KIND.length && !tabsOn()'),
         ('if (index < 3) selectTab(index);', 'if (index < TAB_KIND.length) selectTab(index);'),
         ("return st.zone === 'dock-style' ||", "return st.zone === 'vokino-sections' || st.zone === 'dock-style' ||"),
         ('function closeSheets() {', 'function closeSheets() {\n    if (window.VoKinoSections) VoKinoSections.close(false);'),
         ("      {label: tr('Picks per tab'),", "      {label: 'Разделы VoKino', value: '›', sections: true, step: function (d) { if (d >= 0) VoKinoSections.open(); }},\n      {label: tr('Picks per tab'),"),
-        ('var list = Data.picks(TAB_KIND[st.tab]);', 'var list = Data.picks(TAB_KIND[st.tab]);\n    VoKinoSections.refreshEmpty(TAB_KIND[st.tab], list.length);\n    VoKinoSections.reveal(st.tab);'),
+        ('var list = Prefs.topClock() ? [] : Data.picks(TAB_KIND[st.tab]);', 'var list = Prefs.topClock() ? [] : Data.picks(TAB_KIND[st.tab]);\n    VoKinoSections.refreshEmpty(TAB_KIND[st.tab], list.length);\n    VoKinoSections.reveal(st.tab);'),
         ('if (window.FavoriteControls) FavoriteControls.update();', 'if (window.FavoriteControls) FavoriteControls.update();\n    VoKinoSections.reveal(st.tab);'),
         ('state: st, move: move, activate: activate,', 'state: st, move: move, activate: activate, refreshVoKinoTabs: refreshVoKinoTabs, showSectionSettings: function () { openSettings(); for (var i = 0; i < rowsNow.length; i++) if (rowsNow[i].sections) st.row = i; updateFocus(); },'),
     ]
@@ -221,12 +221,12 @@ def configure_top_controls(home):
     home = replace_once(home, "else sym(defs[b][0], r);", "else if (defs[b][0] === 'kinopoisk' || defs[b][0] === 'ivi') el('span', 'kinopoisk-search-icon', r, defs[b][0] === 'ivi' ? 'И' : 'К'); else if (defs[b][0] === 'combined') el('span', 'search-icon combined-search-icon', r); else sym(defs[b][0], r);", 'distinct catalogue search marks')
     home = replace_once(home, 'else if (st.top === TAB_KIND.length + 3) VoKinoSearch.open();', 'else if (st.top === TAB_KIND.length + 3 && TopControls.values().vokino) VoKinoSearch.open();\n        else if (st.top === TAB_KIND.length + 4 && TopControls.kinopoiskApp()) KinopoiskSearch.open();\n        else if (st.top === TAB_KIND.length + 5 && TopControls.iviApp()) IviSearch.open();\n        else if (st.top === TAB_KIND.length + 6) CombinedSearch.open();', 'open catalogue search')
     home = replace_once(home, 'VoKinoBridge.setFavorites(shelf.map(function (a) { return a.id; }));', 'VoKinoBridge.setFavorites(shelf.map(function (a) { return a.id; }));\n    if (window.FreeMyTV && FreeMyTV.refreshTopControls) FreeMyTV.refreshTopControls();', 'utility buttons follow favorite membership')
-    home = replace_once(home, "    var names = ['Bitcoin',", """    var searchRows = [{label: 'Кнопка «Поиск VoKino»', toggle: TopControls.values().vokino, step: function () { TopControls.toggle('vokino'); }}];
+    home = replace_once(home, "    rows.push({label: tr('TMDB key'),", """    var searchRows = [{label: 'Кнопка «Поиск VoKino»', toggle: TopControls.values().vokino, step: function () { TopControls.toggle('vokino'); }}];
     if (TopControls.kinopoiskApp()) searchRows.push({label: 'Кнопка «Поиск Кинопоиска»', toggle: TopControls.values().kinopoisk, step: function () { TopControls.toggle('kinopoisk'); }});
     if (TopControls.iviApp()) searchRows.push({label: 'Кнопка «Поиск Иви»', toggle: TopControls.values().ivi, step: function () { TopControls.toggle('ivi'); }});
     if (TopControls.kinopoiskApp()) searchRows.push({label: 'Ключ поиска Кинопоиска', value: KinopoiskCatalog.hasKey() ? 'Сохранен' : 'Не задан', kinopoiskKey: true, step: function (d) { if (d >= 0) KinopoiskCatalog.openKey(); }});
     Array.prototype.splice.apply(rows, [6, 0].concat(CombinedSearch.settings(), searchRows));
-    var names = ['Bitcoin',""", 'adjacent catalogue search settings')
+    rows.push({label: tr('TMDB key'),""", 'adjacent catalogue search settings')
     home = replace_once(home, 'var TAB_KIND = VoKinoSections.tabs()', 'var lastUtility = 2;\n  var TAB_KIND = VoKinoSections.tabs()', 'remember the upper utility row')
     home = replace_once(home, 'for (var b = 0; b < list.length; b++) startAt(list[b], 1596 + 88 * b - room);', '''for (var b = 0; b < list.length; b++) {
       var r = list[b], visible = TopControls.slots(), position = visible.indexOf(b);
@@ -236,8 +236,8 @@ def configure_top_controls(home):
     }''', 'pack visible upper icons beside the optional clock')
     home = replace_once(home, '    revealShelf();', '''    revealShelf();
     if (st.zone === Z.TOP && st.top >= TAB_KIND.length && TopControls.slots().indexOf(st.top - TAB_KIND.length) >= 0) lastUtility = st.top - TAB_KIND.length;''', 'remember focused upper action')
-    home = replace_once(home, 'Math.max(Data.hasKey() ? 0 : TAB_KIND.length, Math.min(TAB_KIND.length + 3, st.top + dx))',
-        'TopControls.step(st.top, dx, TAB_KIND.length)', 'skip hidden upper actions')
+    home = replace_once(home, 'Math.max(tabsOn() ? 0 : TAB_KIND.length, Math.min(TAB_KIND.length + 3, st.top + dx))',
+        'TopControls.step(st.top, dx, TAB_KIND.length, tabsOn())', 'skip hidden upper actions')
     home = replace_once(home, '''        } else if (dy > 0) {
           if (cards.length) { st.zone = Z.CARDS; st.card = Math.min(cards.length - 1, st.top < TAB_KIND.length ? 0 : cards.length - 1); }
           else st.zone = Z.SHELF;

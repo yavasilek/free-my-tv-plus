@@ -2,7 +2,7 @@
 
 **Главный экран для Android TV / Google TV и Samsung Tizen: кино, YouTube, MyShows и умный дом с управлением обычным пультом.**
 
-Публичный форк [Free My TV](https://github.com/simbasjungles/free-my-tv) с русским интерфейсом дополнений. Основа — **Free My TV 2.0.0**. Plus доступен на **Android TV 8+** и рассчитан на **Samsung Tizen 4+**. Android Plus имеет отдельный пакет `io.freemytv.plus`; исходные сборки оригинала сохранены.
+Публичный форк [Free My TV](https://github.com/simbasjungles/free-my-tv) с русским интерфейсом дополнений. Исходная основа обновлена до **Free My TV 2.1.0** (Plus требует отдельной проверки). Plus доступен на **Android TV 8+** и рассчитан на **Samsung Tizen 4+**. Android Plus имеет отдельный пакет `io.freemytv.plus`; исходные сборки оригинала сохранены.
 
 [Скачать APK для Android TV / Xiaomi](https://github.com/yavasilek/free-my-tv-plus/releases/download/v2.1.0-plus.1/FreeMyTV-Plus-AndroidTV.apk) · [Установка Android](android/plus/README.md) · [Стабильный релиз Samsung](https://github.com/yavasilek/free-my-tv-plus/releases/latest) · [Настройка Samsung](tizen/plus/README.md)
 
@@ -18,7 +18,7 @@
 
 Физический Xiaomi S-серии пока не проверен. Выпуск 2.0 отмечен как предварительный, чтобы его можно было установить и проверить на конкретном телевизоре.
 
-## Что нового из оригинала 2.0
+## Что нового из оригинала 2.0 и 2.1
 
 Маленькие часы на главной, тема по расписанию, выбор размытия фона и новые переводы. Перенесена вся история оригинала; Plus сохраняет свои каталоги, поиск, сессию VoKino+, MyShows и возврат. Новые нативные экраны оригинала — Plex, папки, экспорт настроек и другие — находятся в сохранённой исходной Android-сборке, а не в WebView-приложении Plus. [Подробная матрица](docs/UPSTREAM.md).
 
