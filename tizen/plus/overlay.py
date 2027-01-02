@@ -136,7 +136,7 @@ def apply(files):
     </tizen:service>
 '''
     manifest = manifest.replace('<name>Free My TV</name>', '<name>Free My TV Plus</name>')
-    manifest = replace_once(manifest, 'version="2.1.0"', 'version="2.0.2"', 'Plus widget version')
+    manifest = replace_once(manifest, 'version="2.1.0"', 'version="2.0.3"', 'Plus widget version')
     manifest = manifest.replace('<tizen:profile name="tv-samsung"/>', '<tizen:privilege name="http://tizen.org/privilege/filesystem.read"/>\n    <tizen:privilege name="http://tizen.org/privilege/filesystem.write"/>\n    <tizen:profile name="tv-samsung"/>')
     manifest = replace_once(manifest, 'required_version="2.3"', 'required_version="4.0"', 'Plus Tizen minimum')
     files.update({'index.html': index.encode(), 'data.js': data.encode(), 'home.js': home.encode(),

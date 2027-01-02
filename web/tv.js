@@ -775,6 +775,8 @@ var TV = (function () {
       x.onreadystatechange = function () {
         if (x.readyState !== 4 || over) return;
         over = true;
+        // DONE/status 0 can precede ontimeout/onerror. No answer is not an unknown application.
+        if (x.status === 0) { done(undefined); return; }
         var r = null;
         try { r = JSON.parse(x.responseText); } catch (e) {}
         if (x.status === 200 && r && typeof r.visible === 'boolean') { ids.length = 0; ids.push(id); done(r.visible); }
