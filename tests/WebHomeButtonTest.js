@@ -26,7 +26,7 @@ function television(tv) {
     if (x.method !== 'GET') throw new Error('only questions go to the server here');
     out.asked++;
     var answer = tv.server(x.id, now);
-    if (answer === undefined) { later(x.timeout, function () { x.ontimeout(); }); return; }
+    if (answer === undefined) { later(x.timeout, function () { x.readyState = 4; x.status = 0; x.onreadystatechange(); x.ontimeout(); }); return; }
     later(28, function () {
       x.readyState = 4;
       x.status = answer === null ? 404 : 200;
@@ -125,6 +125,16 @@ t = open({server: function (id, now) { return now < 20000; }}, '9Ur5IzDKqV.Tizen
 expect(t.back.length, 1, 'Home in an app that stays hidden: back once');
 expect(t.back[0] >= 20000 && t.back[0] <= 21100, true, 'back within a second and its confirmation (' + t.back[0] + ')');
 expect(t.watching(), false, 'nothing is watched once back');
+
+// Some TVs dispatch DONE/status 0 before timeout (#662). Keep the watch alive and retry.
+t = open({server: function (id, now) { if (now >= 19000 && now < 21000) return undefined; return now < 19000; }}, '9Ur5IzDKqV.TizenYouTube', 30);
+expect(t.back.length, 1, 'timeout does not end the watch; Home is detected after recovery');
+expect(t.watching(), false, 'watch ends after successful return');
+
+// Prolonged timeouts must never themselves bring the launcher over an app.
+t = open({server: function (id, now) { return now < 5000 ? true : undefined; }}, HBO, 30);
+expect(t.back.length, 0, 'no reply is not evidence that Home was pressed');
+expect(t.watching(), true, 'a previously visible app is still watched after timeouts');
 
 // HBO Max and Disney+ (#566): "not visible" for one second at the Home press, then visible again behind Smart Hub.
 t = open({server: function (id, now) { return id === HBO_HUB ? between(20000, 21000)(id, now) : null; }}, HBO, 30);
