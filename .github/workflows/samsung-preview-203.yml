@@ -1,0 +1,68 @@
+name: Publish Samsung 2.0.3 preview
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: samsung-2.0.3-preview
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 767a56d361c79d2ea832f310875ad4459064769d
+          persist-credentials: false
+      - name: Verify exact tested source
+        run: test "$(git rev-parse HEAD)" = 767a56d361c79d2ea832f310875ad4459064769d
+      - run: node tests/WebHomeButtonTest.js
+      - run: python3 tizen/plus/test_build.py
+      - run: python3 tizen/build.py --plus --generic
+      - run: python3 tizen/plus/vokino-plus.py VoKino-Plus-tizen.wgt
+      - name: Verify archives and identities
+        run: |
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          import xml.etree.ElementTree as ET
+          ns = {'t': 'http://tizen.org/ns/widgets'}
+          for file,version,app in [('FreeMyTV-Plus-tizen.wgt','2.0.3','FreeMyTVio.FreeMyTV'),('VoKino-Plus-tizen.wgt','1.0.1','FMTVVoKi01.VoKino')]:
+              with ZipFile(file) as z:
+                  assert z.testzip() is None
+                  root = ET.fromstring(z.read('config.xml'))
+                  assert root.get('version') == version
+                  a = root.find('t:application', ns)
+                  assert a.get('id') == app and a.get('required_version') == '4.0'
+          PY
+          mkdir release
+          cp FreeMyTV-Plus-tizen.wgt VoKino-Plus-tizen.wgt release/
+          cd release
+          sha256sum FreeMyTV-Plus-tizen.wgt VoKino-Plus-tizen.wgt > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samsung-preview
+          path: release/
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: samsung-preview
+          path: release
+      - name: Verify package checksums
+        run: cd release && sha256sum -c SHA256SUMS
+      - name: Publish preview for Samsung only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v2.0.3-plus.1 release/FreeMyTV-Plus-tizen.wgt release/VoKino-Plus-tizen.wgt release/SHA256SUMS \
+            --target 767a56d361c79d2ea832f310875ad4459064769d --prerelease --latest=false \
+            --title 'Free My TV Plus 2.0.3 — Samsung preview' \
+            --notes 'Исправлен возврат Samsung по Home после временного сбоя локального API (#662). Оба WGT без подписи, как и прежний предварительный выпуск: подпишите своим прежним Samsung Partner сертификатом. VoKino+ 1.0.1 не изменился. Android не изменён. Пройдены CI и симуляция; физический ТВ не проверялся. SHA256SUMS содержит контрольные суммы до подписи.'
